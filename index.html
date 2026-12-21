@@ -72,6 +72,15 @@ main>*{animation:in .3s ease both}@keyframes in{from{opacity:0;transform:transla
 .m{padding:12px 14px;border-radius:14px;margin:10px 0;white-space:pre-wrap;max-width:94%}.m.user{background:var(--tx);color:#000;margin-left:auto}.m.assistant{background:var(--s1);border:1px solid var(--line)}
 .chat-in{display:flex;gap:10px;position:sticky;bottom:16px;margin-top:18px}.chat-in input{margin:0}.chipb{margin:4px 6px 4px 0}
 @media(max-width:800px){.dm{display:none}.mo{display:block}.chat-in{bottom:88px}}
+
+:root{--ok:#8fc79a;--wn:#e0b872;--er:#e08a8a;--in:#8fb4e0;--vi:#b3a6e6}
+.card h3,.row b{font-weight:600}.row{transition:background .15s;border-radius:8px}.row:hover{background:#ffffff08}
+.chip.alta{color:var(--er);border-color:#5b3535}.chk.d{background:var(--ok);border-color:var(--ok)}.done b{color:var(--ok);opacity:.7}
+#dl{color:var(--er);border-color:#4d2d2d}a.pri,a.ghost{display:inline-block;text-decoration:none;border-radius:10px;padding:10px 18px;font-weight:500}a.pri{background:var(--tx);color:#000}a.ghost{border:1px solid var(--line);color:var(--tx)}
+.m b.wn{color:var(--wn)}.m b.ok{color:var(--ok)}.m b{font-weight:650}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}.g2 .card{margin-top:0}
+.dn{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.dn>div{flex:1;min-width:140px}.lg{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px;color:var(--mu)}.lg i{width:10px;height:10px;border-radius:3px;flex:none}.lg b{margin-left:auto;color:var(--tx);font-weight:600}
+.rings{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}.rg b{display:block;font-weight:600;margin-top:4px}.rg small{display:block}
 </style></head><body>
 <div id="auth" hidden><form id="af"><h1>PRIVATE OS</h1>
 <label>Email<input name="email" type="email" required autocomplete="username"></label>
@@ -116,13 +125,13 @@ ok(SB.from('settings').select('*').maybeSingle()),
 ok(SB.from('workouts').select('*').gte('workout_date',from).order('workout_date',{ascending:false}))]);
 Object.assign(S,{ev,tk,sl,wo});S.st=st||await ok(SB.from('settings').insert({}).select().single())}
 const refresh=async()=>{await load();render()};
-function render(){const N=[['dashboard','Dashboard',''],['agenda','Agenda',''],['ai','Assistente',''],['fitness','Fitness',''],['sleep','Sonno','dm'],['tasks','Attività','dm'],['stats','Statistiche','dm'],['settings','Impostazioni','dm'],['more','Altro','mo']];
-$('#nav').innerHTML=N.map(([v,l,c])=>`<button data-v="${v}" class="${c} ${S.view===v||(v==='more'&&['sleep','tasks','stats','settings'].includes(S.view))?'on':''}">${l}</button>`).join('')+'<button data-v="out" class="out">Esci</button>';
+function render(){const N=[['dashboard','Dashboard',''],['agenda','Agenda',''],['ai','Assistente',''],['fitness','Fitness',''],['charts','Grafici','dm'],['sleep','Sonno','dm'],['tasks','Attività','dm'],['stats','Statistiche','dm'],['registro','Registro','dm'],['settings','Impostazioni','dm'],['more','Altro','mo']];
+$('#nav').innerHTML=N.map(([v,l,c])=>`<button data-v="${v}" class="${c} ${S.view===v||(v==='more'&&['charts','sleep','tasks','stats','registro','settings'].includes(S.view))?'on':''}">${l}</button>`).join('')+'<button data-v="out" class="out">Esci</button>';
 $('#main').innerHTML=V[S.view]()}
 
 /* componenti */
-const evRow=e=>`<div class="row" data-a="ev" data-id="${e.id}"><span class="gl">${GL[e.category]}</span><div><b>${esc(e.title)}</b><small>${e.start_time?hm(e.start_time)+(e.end_time?' – '+hm(e.end_time):''):'Tutto il giorno'}</small></div>${e.priority==='alta'?'<span class="chip">alta</span>':''}<span class="chip">${nm(e.category)}</span></div>`;
-const tkRow=t=>`<div class="row ${t.status==='completata'?'done':''}" data-a="t" data-id="${t.id}"><button class="chk ${t.status==='completata'?'d':''}" data-a="tdone" data-id="${t.id}" aria-label="Completa"></button><div><b>${esc(t.title)}</b><small>${t.due_date?new Date(t.due_date+'T12:00').toLocaleDateString('it-IT',{day:'numeric',month:'short'}):'Senza scadenza'}${t.due_time?' '+hm(t.due_time):''}${t.estimated_minutes?', '+t.estimated_minutes+' min':''}</small></div>${t.priority==='alta'?'<span class="chip">alta</span>':''}<span class="chip">${nm(t.category)}</span></div>`;
+const evRow=e=>`<div class="row" data-a="ev" data-id="${e.id}"><span class="gl">${GL[e.category]}</span><div><b>${esc(e.title)}</b><small>${e.start_time?hm(e.start_time)+(e.end_time?' – '+hm(e.end_time):''):'Tutto il giorno'}</small></div>${e.priority==='alta'?'<span class="chip alta">alta</span>':''}<span class="chip">${nm(e.category)}</span></div>`;
+const tkRow=t=>`<div class="row ${t.status==='completata'?'done':''}" data-a="t" data-id="${t.id}"><button class="chk ${t.status==='completata'?'d':''}" data-a="tdone" data-id="${t.id}" aria-label="Completa"></button><div><b>${esc(t.title)}</b><small>${t.due_date?new Date(t.due_date+'T12:00').toLocaleDateString('it-IT',{day:'numeric',month:'short'}):'Senza scadenza'}${t.due_time?' '+hm(t.due_time):''}${t.estimated_minutes?', '+t.estimated_minutes+' min':''}</small></div>${t.priority==='alta'?'<span class="chip alta">alta</span>':''}<span class="chip">${nm(t.category)}</span></div>`;
 function modal(t,body,save,del){const f=$('#frm');
 f.innerHTML=`<h2>${t}</h2>${body}<div class="act">${del?'<button type="button" class="ghost" id="dl">Elimina</button>':''}<button type="button" class="ghost" id="cn">Annulla</button><button class="pri">Salva</button></div>`;
 $('#dlg').showModal();$('#cn').onclick=()=>$('#dlg').close();
@@ -142,9 +151,9 @@ due=open.filter(x=>x.due_date&&x.due_date<=t).length,wk=mon(t),wd=[...Array(7)].
 freeD=wd.filter(x=>x>=t&&!S.ev.some(e=>e.event_date===x)).length,wn=S.ev.filter(e=>e.event_date>=wk&&e.event_date<=addD(wk,6)).length,ls=S.sl[0];
 return `<div class="mu">${g}${S.st.display_name?', '+esc(S.st.display_name):''}</div><div class="big">${d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}</div>
 <div class="tiles"><div class="tile"><b>${ev.length}</b><small>impegni oggi</small></div><div class="tile"><b>${open.length}</b><small>attività da completare</small></div>
-<div class="tile"><b>${Math.floor(fr/60)}h ${fr%60}m</b><small>tempo libero, 8–22</small></div><div class="tile"><b>${ls?fh(+ls.hours_slept):'–'}</b><small>sonno ultima notte registrata</small></div>
+<div class="tile"><b>${Math.floor(fr/60)}h ${fr%60}m</b><small>tempo libero, 8–22</small></div><div class="tile"><b style="color:${ls?(+ls.hours_slept>=+S.st.sleep_min_hours?'var(--ok)':'var(--wn)'):'inherit'}">${ls?fh(+ls.hours_slept):'–'}</b><small>sonno ultima notte registrata</small></div>
 <div class="tile"><b>${wn}</b><small>impegni questa settimana</small></div><div class="tile"><b>${freeD}</b><small>giorni liberi da oggi a domenica</small></div><div class="tile"><b>${S.wo.filter(x=>x.workout_date>=wk).length}</b><small>allenamenti questa settimana</small></div></div>
-<div class="qa"><button class="ghost" data-a="evnew">+ Evento</button><button class="ghost" data-a="tnew">+ Attività</button><button class="ghost" data-a="snew">Registra la notte</button><button class="ghost" data-a="wonew">+ Allenamento</button></div>
+<div class="qa"><button class="ghost" style="color:var(--in)" data-a="evnew">+ Evento</button><button class="ghost" style="color:var(--ok)" data-a="tnew">+ Attività</button><button class="ghost" style="color:var(--vi)" data-a="snew">Registra la notte</button><button class="ghost" style="color:var(--wn)" data-a="wonew">+ Allenamento</button><a class="ghost" href="https://www.gestcfp.com/portale/galdus/web/registro/login.php" target="_blank" rel="noopener noreferrer">Registro elettronico</a></div>
 <div class="card"><h3>Today overview</h3><p class="mu" style="margin:0">${ev.length?`Oggi hai ${ev.length} ${ev.length==1?'impegno':'impegni'}`:'Oggi non hai impegni in agenda'}${due?` e ${due} ${due==1?'attività scaduta o in scadenza':'attività scadute o in scadenza'}`:''}.${nx?` Prossimo: ${esc(nx.title)}, ${nx.event_date===t?'alle '+hm(nx.start_time):new Date(nx.event_date+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}.`:''}</p></div>
 <div class="card"><h3>Daily focus</h3>${focus.length?focus.map(tkRow).join(''):'<p class="mu">Nessuna attività aperta. Aggiungine una dalla sezione Attività.</p>'}</div>
 ${wkCard(t)}${slCard(t)}<div class="card"><h3>Chiedi all'assistente</h3>${['Come organizzo domani?','Quando vado in palestra questa settimana?','Analizza il mio sonno'].map(q=>`<button class="ghost chipb" data-a="ask" data-q="${q}">${q}</button>`).join('')}</div>
@@ -256,7 +265,7 @@ return `<div class="card"><h3>Sonno, ultimi 7 giorni</h3>${v.some(Boolean)?barSv
 
 /* assistente integrato (nessun servizio esterno, i dati restano nell'app) */
 const mn2=t=>+t.slice(0,2)*60+ +t.slice(3,5),tm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),nowM=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
-const dn=s=>new Date(s+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}),dw=s=>dn(s).split(' ')[0],hrs=m=>m>=60?Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':''):m+' min',fmt=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const dn=s=>new Date(s+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}),dw=s=>dn(s).split(' ')[0],hrs=m=>m>=60?Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':''):m+' min',fmt=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(Attenzione[^.\n]*|Giornata molto piena[^.\n]*|Giornate cariche[^.\n]*|Sei sotto l&#39;obiettivo[^.\n]*|Hai dormito meno[^.\n]*|variano molto[^.\n]*)/g,'<b class="wn">$1</b>').replace(/(Sei in linea con il tuo obiettivo|Hai già coperto l&#39;obiettivo[^.\n]*|Nessuna giornata sovraccarica|Nessuna scadenza in arrivo|abbastanza regolari[^.\n]*)/g,'<b class="ok">$1</b>');
 const openT=()=>S.tk.filter(x=>x.status!=='completata').sort((a,b)=>RK[a.priority]-RK[b.priority]||(a.due_date||'9').localeCompare(b.due_date||'9'));
 const load1=d=>S.ev.filter(e=>e.event_date===d).reduce((a,e)=>a+(e.start_time&&e.end_time?Math.max(0,mins(e.start_time,e.end_time)):60),0);
 function freeWin(day){let c=day===today()?Math.max(480,Math.ceil(nowM()/15)*15):480;const o=[];S.ev.filter(e=>e.event_date===day&&e.start_time&&e.end_time).map(e=>[mn2(e.start_time),mn2(e.end_time)]).sort((a,b)=>a[0]-b[0]).forEach(([a,b])=>{if(a-c>=30)o.push([c,a]);c=Math.max(c,b)});if(1320-c>=30)o.push([c,1320]);return o}
@@ -288,24 +297,67 @@ function weekAn(){const t=today(),wk=mon(t),D=[...Array(7)].map((_,i)=>addD(wk,i
 return '**La tua settimana**\n\n'+D.map((d,i)=>`• ${dw(d)} ${+d.slice(8)}: ${B[i]?hrs(B[i]):'libero'}`).join('\n')+`\n\n${hv.length?'Giornate cariche: '+hv.map(dw).join(', ')+'. Se puoi, sposta qualcosa verso i giorni più leggeri.':'Nessuna giornata sovraccarica.'}${fr.length?'\nGiorni liberi: '+fr.map(dw).join(', ')+'.':''}`}
 function topTasks(){const T=openT().slice(0,5);return T.length?'**Le tue priorità adesso**\n\n'+T.map((x,i)=>`${i+1}. ${x.title} (priorità ${x.priority}${x.due_date?', scadenza '+x.due_date.slice(8)+'/'+x.due_date.slice(5,7):''})`).join('\n'):'Non hai attività aperte.'}
 function reply(q){const s=q.toLowerCase(),t=today(),d=/dopodomani/.test(s)?addD(t,2):/domani/.test(s)?addD(t,1):t;
+if(/scadenz/.test(s))return dueAn();if(/rimand/.test(s))return postpone();if(/riposar|recuper|staccare/.test(s))return restAn();if(/cosa ho fatto|riepilogo|recap/.test(s))return recap();
+if(/(oggi.*(allen|palestra))|allenarmi oggi/.test(s))return gymToday();if(/come sono andat|progress|ultimi allenamenti|miei allenamenti/.test(s))return trainAn();
 if(/palestra|allen|workout/.test(s))return planGym();if(/sonno|dorm|letto/.test(s))return sleepAn();
 if(/ore libere|tempo libero|libero|libera|buco/.test(s)&&!/settimana/.test(s))return freeAn(d);if(/settimana|carico|sovracc/.test(s))return weekAn();
 if(/priorit|cosa devo|attivit|task|da fare/.test(s))return topTasks();if(/organizz|giornata|domani|oggi|programma|pianific/.test(s))return planDay(d);
 return 'Non ho capito la richiesta. Posso aiutarti con:\n• organizzare oggi o domani\n• trovare le ore libere\n• scegliere i giorni per la palestra\n• analizzare il sonno\n• vedere il carico della settimana\n• dirti le priorità'}
-V.ai=()=>{const P=['Come organizzo domani?','Oggi ho due ore libere, cosa faccio?','Quando vado in palestra questa settimana?','Analizza il mio sonno','Com\'è la mia settimana?','Quali sono le mie priorità?'];
+V.ai=()=>{const P=['Come organizzo domani?','Come organizzo oggi?','Oggi ho due ore libere, cosa faccio?','Ho tempo per allenarmi oggi?','Quando vado in palestra questa settimana?','Come sono andati i miei allenamenti?','Analizza il mio sonno','Com\'è la mia settimana?','Quali sono le mie priorità?','Quali scadenze ho?','Cosa posso rimandare?','Quando posso riposare?','Cosa ho fatto questa settimana?'];
 return `<div class="top"><h2 class="big" style="font-size:32px">Assistente</h2>${S.ai.length?'<button class="ghost" data-a="aiclr">Nuova conversazione</button>':''}</div>
 <p class="mu" style="margin:0 0 8px">Lavora sui dati della tua app, senza inviarli a nessuno. Propone e consiglia: non modifica né cancella mai nulla da solo.</p>
 <div>${S.ai.length?S.ai.map(m=>`<div class="m ${m.role}">${fmt(m.content)}</div>`).join(''):`<div class="card">${P.map(q=>`<button class="ghost chipb" data-a="ask" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}</div>
 <form id="cf" class="chat-in"><input name="q" placeholder="Scrivi una richiesta" autocomplete="off" required><button class="pri">Invia</button></form>`};
 
 /* altro e impostazioni */
-V.more=()=>`<h2 class="big" style="font-size:32px">Altro</h2><div class="card">${[['sleep','Sonno'],['tasks','Attività'],['stats','Statistiche'],['settings','Impostazioni']].map(([v,l])=>`<div class="row" data-v="${v}"><b>${l}</b><span class="gl">›</span></div>`).join('')}</div>`;
+V.more=()=>`<h2 class="big" style="font-size:32px">Altro</h2><div class="card">${[['charts','Grafici'],['sleep','Sonno'],['tasks','Attività'],['stats','Statistiche'],['registro','Registro elettronico'],['settings','Impostazioni']].map(([v,l])=>`<div class="row" data-v="${v}"><b>${l}</b><span class="gl">›</span></div>`).join('')}</div>`;
 V.settings=()=>{const s=S.st;return `<h2 class="big" style="font-size:32px">Impostazioni</h2>
 <div class="card"><h3>Profilo</h3><label>Il tuo nome<input data-s="display_name" data-t="s" value="${esc(s.display_name)}"></label></div>
 <div class="card"><h3>Obiettivi</h3><div class="two"><label>Sonno, ore per notte<input type="number" step=".5" min="3" max="14" data-s="sleep_goal_hours" value="${s.sleep_goal_hours}"></label><label>Soglia notte sufficiente<input type="number" step=".5" min="2" max="14" data-s="sleep_min_hours" value="${s.sleep_min_hours}"></label></div><label>Allenamenti in palestra a settimana<input type="number" min="0" max="14" data-s="weekly_gym_goal" value="${s.weekly_gym_goal}"></label></div>
 <div class="card"><h3>I tuoi dati</h3><p class="mu" style="margin-top:0">Sono nel tuo database privato e li vedi solo tu. Scarica ogni tanto una copia di sicurezza.</p><button class="ghost" data-a="export">Scarica backup (JSON)</button></div>
 <div class="card"><h3>Notifiche</h3><p class="mu" style="margin:0">I promemoria vengono salvati, ma le notifiche non sono ancora attive. Le aggiungo in una prossima parte e le proviamo insieme sul tuo iPhone.</p></div>
 <div class="card"><h3>Account</h3><button class="ghost" data-v="out">Esci</button></div>`};
+
+/* altre risposte dell'assistente */
+function dueAn(){const t=today(),T=openT().filter(x=>x.due_date&&x.due_date<=addD(t,7)),od=T.filter(x=>x.due_date<t).length;
+return '**Scadenze nei prossimi 7 giorni**\n\n'+(T.length?T.map(x=>`• ${dw(x.due_date)} ${+x.due_date.slice(8)}: ${x.title}${x.due_date<t?' (scaduta)':''}`).join('\n'):'Nessuna scadenza in arrivo.')+(od?`\n\nAttenzione: hai ${od} ${od==1?'attività scaduta':'attività scadute'}.`:'')}
+function trainAn(){const t=today(),L=S.wo.filter(x=>x.workout_date>addD(t,-30));if(!L.length)return 'Negli ultimi 30 giorni non hai registrato allenamenti.';
+const p=L.filter(x=>x.kind==='palestra').length,m=L.reduce((a,x)=>a+(x.duration_minutes||0),0),I=L.filter(x=>x.intensity).map(x=>x.intensity),d=new Set(L.map(x=>x.workout_date)).size;
+return `**Allenamenti, ultimi 30 giorni**\n\n${L.length} sessioni (${p} palestra, ${L.length-p} calcio), ${fh(m/60)} in totale${I.length?`, intensità media ${avg(I).toFixed(1)}/10`:''}.\nTi sei allenato in ${d} giorni su 30, con ${30-d} giorni di recupero.`}
+function recap(){const t=today(),wk=mon(t),sl=S.sl.filter(x=>x.sleep_date>=wk&&x.hours_slept!=null).map(x=>+x.hours_slept);
+return `**Questa settimana finora**\n\n• Attività completate: ${S.tk.filter(x=>x.completed_at&&iso(new Date(x.completed_at))>=wk).length}\n• Allenamenti registrati: ${S.wo.filter(x=>x.workout_date>=wk).length}\n• Sonno medio: ${sl.length?fh(avg(sl)):'nessuna notte registrata'}\n• Impegni in agenda: ${S.ev.filter(e=>e.event_date>=wk&&e.event_date<=addD(wk,6)).length}`}
+function restAn(){const t=today(),D=[...Array(7)].map((_,i)=>addD(t,i)),B=D.map(load1),i=B.indexOf(Math.min(...B)),j=B.indexOf(Math.max(...B));
+return `**Per riposare**\n\nIl giorno più leggero dei prossimi 7 è ${dn(D[i])}: ${B[i]?hrs(B[i])+' di impegni.':'nessun impegno, ideale per recuperare.'}`+(B[j]>420?`\nAttenzione: ${dn(D[j])} è molto carico, evita di aggiungere altro.`:'')}
+function postpone(){const e=addD(today(),7),T=openT().filter(x=>x.priority==='bassa'&&(!x.due_date||x.due_date>e));
+return T.length?'**Puoi rimandare**\n\nAttività a bassa priorità e senza scadenza vicina:\n'+T.slice(0,6).map(x=>`• ${x.title}`).join('\n')+'\n\nÈ un suggerimento: non ho modificato nulla.':'Non vedo attività da rimandare con tranquillità: quelle aperte sono importanti o in scadenza.'}
+function gymToday(){const W=freeWin(today()).filter(w=>w[1]-w[0]>=60);return W.length?`**Allenamento oggi**\n\nHai spazio libero di almeno un'ora: ${W.map(w=>tm(w[0])+'–'+tm(w[1])).join(', ')}.`+(load1(today())>420?'\nAttenzione: la giornata è già molto piena, valuta se conviene.':''):'Oggi non c\'è uno spazio libero di almeno un\'ora: meglio rimandare.'}
+
+/* grafici */
+const PAL=['#f4f4f4','#bdbdbd','#8c8c8c','#6a6a6a','#8fb4e0','#8fc79a','#e0b872','#e08a8a','#b3a6e6'];
+const bk=(P,u)=>{const t=today();return u==='d'?[...Array(P)].map((_,i)=>{const d=addD(t,-P+1+i);return[d,d]}):[...Array(Math.round(P/7))].map((_,j,a)=>[addD(t,-7*(a.length-j)+1),addD(t,-7*(a.length-1-j))])};
+const pie=D=>{const T=D.reduce((a,x)=>a+x.v,0);if(!T)return '<p class="mu">Ancora nessun dato nel periodo.</p>';let acc=0;const C=2*Math.PI*25;
+return `<div class="dn"><svg viewBox="0 0 100 100" width="140" height="140"><circle cx="50" cy="50" r="46" fill="#1a1a1a"/>${D.filter(x=>x.v).map(x=>{const l=x.v/T*C,o=`<circle cx="50" cy="50" r="25" fill="none" stroke="${x.c}" stroke-width="50" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-acc}" transform="rotate(-90 50 50)"/>`;acc+=l;return o}).join('')}</svg><div>${D.map(x=>`<div class="lg"><i style="background:${x.c}"></i>${x.l}<b>${x.v} · ${Math.round(x.v/T*100)}%</b></div>`).join('')}</div></div>`};
+const lineSvg=(v,l,goal,mx)=>{const n=v.length,w=300/n,M=mx||Math.max(goal||0,...v.filter(x=>x!=null),1)*1.15,y=h=>96-h/M*86,P=v.map((h,i)=>h==null?null:[i*w+w/2,y(h)]).filter(Boolean);
+return `<svg viewBox="0 0 300 112" width="100%">${goal?`<line x1="0" x2="300" y1="${y(goal)}" y2="${y(goal)}" stroke="#555" stroke-dasharray="3 3"/>`:''}${P.length>1?`<polyline points="${P.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#8fb4e0" stroke-width="1.8" stroke-linejoin="round"/>`:''}${P.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.6" fill="#f4f4f4"/>`).join('')}${l.map((t,i)=>t?`<text x="${i*w+w/2}" y="110" text-anchor="middle">${t}</text>`:'').join('')}</svg>`};
+const ring=(p,t,s)=>{const c=2*Math.PI*34,q=Math.min(100,Math.max(0,p||0));return `<div class="rg"><svg viewBox="0 0 80 80" width="92" height="92"><circle cx="40" cy="40" r="34" fill="none" stroke="#1f1f1f" stroke-width="7"/><circle cx="40" cy="40" r="34" fill="none" stroke="${q>=100?'#8fc79a':q>=50?'#8fb4e0':'#e0b872'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${q/100*c} ${c}" transform="rotate(-90 40 40)"/><text x="40" y="44" text-anchor="middle" style="font-size:15px;fill:#f4f4f4">${Math.round(q)}%</text></svg><b>${t}</b><small>${s}</small></div>`};
+V.charts=()=>{const t=today(),P=S.per,from=addD(t,-P+1),inP=d=>d>=from&&d<=t,sb=P<=30?bk(P,'d'):bk(P,'w'),wb=P===7?bk(P,'d'):bk(P,'w'),
+av=(B,f)=>B.map(([a,b])=>{const r=f.filter(x=>x[0]>=a&&x[0]<=b).map(x=>x[1]);return r.length?avg(r):null}),cnt=(B,f)=>B.map(([a,b])=>f.filter(d=>d>=a&&d<=b).length),lab=(B,e)=>B.map(([a],i)=>i%e===0?+a.slice(8):''),
+sl=S.sl.filter(x=>x.hours_slept!=null&&inP(x.sleep_date)),sh=av(sb,sl.map(x=>[x.sleep_date,+x.hours_slept])),sq=av(sb,S.sl.filter(x=>x.quality&&inP(x.sleep_date)).map(x=>[x.sleep_date,x.quality])),
+wo=S.wo.filter(x=>inP(x.workout_date)),ev=S.ev.filter(x=>inP(x.event_date)),doneD=S.tk.filter(x=>x.completed_at).map(x=>iso(new Date(x.completed_at))),
+tc=k=>S.tk.filter(x=>x.status===k).length,g=+S.st.sleep_goal_hours,wk=mon(t),cat={};ev.forEach(e=>cat[e.category]=(cat[e.category]||0)+1);
+const wl=[0,1,2,3,4,5,6].map(i=>{let T=0,n=0;for(let k=0;k<P;k++){const d=addD(from,k);if((new Date(d+'T12:00').getDay()+6)%7===i){n++;T+=load1(d)}}return n?T/n/60:0}),mx=Math.max(...wl,1),
+a=sl.length?avg(sl.map(x=>+x.hours_slept)):0,gw=S.wo.filter(x=>x.kind==='palestra'&&x.workout_date>=wk).length,tt=S.tk.length;
+return `<div class="top"><h2 class="big" style="font-size:32px">Grafici</h2></div><div class="seg">${[7,30,90].map(n=>`<button data-a="per" data-n="${n}" class="${P===n?'on':''}">${n} giorni</button>`).join('')}</div>
+<div class="card"><h3>I tuoi obiettivi</h3><div class="rings">${ring(a/g*100,'Sonno',a?fh(a)+' su '+g+' h':'nessun dato')}${ring(+S.st.weekly_gym_goal?gw/+S.st.weekly_gym_goal*100:0,'Palestra',gw+' su '+S.st.weekly_gym_goal+' a settimana')}${ring(tt?tc('completata')/tt*100:0,'Attività',tc('completata')+' su '+tt+' completate')}</div></div>
+<div class="g2" style="margin-top:16px"><div class="card"><h3>Impegni per categoria</h3>${pie(Object.entries(cat).sort((x,y)=>y[1]-x[1]).map(([c,n],i)=>({l:nm(c),v:n,c:PAL[i%PAL.length]})))}</div>
+<div class="card"><h3>Stato delle attività</h3>${pie([{l:'Da iniziare',v:tc('da_iniziare'),c:'#8c8c8c'},{l:'In corso',v:tc('in_corso'),c:'#e0b872'},{l:'Completate',v:tc('completata'),c:'#8fc79a'}])}</div>
+<div class="card"><h3>Palestra e calcio</h3>${pie([{l:'Palestra',v:wo.filter(x=>x.kind==='palestra').length,c:'#8fb4e0'},{l:'Calcio',v:wo.filter(x=>x.kind==='calcio').length,c:'#8fc79a'}])}</div>
+<div class="card"><h3>Ore di sonno${P>30?', media settimanale':''}</h3>${lineSvg(sh,lab(sb,P===7?1:P===30?5:2),g)}</div>
+<div class="card"><h3>Qualità del sonno (1-10)</h3>${lineSvg(sq,lab(sb,P===7?1:P===30?5:2),0,10)}</div>
+<div class="card"><h3>Allenamenti${P===7?' per giorno':' per settimana'}</h3>${barSvg(cnt(wb,wo.map(x=>x.workout_date)),lab(wb,P===7?1:2))}</div>
+<div class="card"><h3>Attività completate${P===7?' per giorno':' per settimana'}</h3>${barSvg(cnt(wb,doneD),lab(wb,P===7?1:2))}</div>
+<div class="card"><h3>Carico medio per giorno</h3>${['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'].map((n,i)=>`<div class="hb"><span>${n.slice(0,3)}</span><div><i style="width:${wl[i]/mx*100}%"></i></div><b>${wl[i].toFixed(1)}h</b></div>`).join('')}</div></div>`};
+V.registro=()=>`<h2 class="big" style="font-size:32px">Registro elettronico</h2><div class="card"><p class="mu" style="margin-top:0">Si apre in una nuova scheda, sul sito della scuola. Accedi lì con le tue credenziali: PRIVATE OS non le vede e non le salva.</p><a class="pri" href="https://www.gestcfp.com/portale/galdus/web/registro/login.php" target="_blank" rel="noopener noreferrer">Apri il registro elettronico</a></div>`;
 
 /* eventi dell'interfaccia */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a],[data-v]');if(!b)return;const D=b.dataset,id=D.id;

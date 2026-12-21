@@ -65,6 +65,13 @@ main>*{animation:in .3s ease both}@keyframes in{from{opacity:0;transform:transla
 .hb{display:grid;grid-template-columns:110px 1fr 28px;gap:10px;align-items:center;margin:9px 0;font-size:13px}.hb span{color:var(--mu);text-transform:capitalize}
 .hb div{height:6px;background:var(--s2);border-radius:9px;overflow:hidden}.hb i{display:block;height:100%;background:var(--tx);border-radius:9px}.hb b{text-align:right;font-weight:500}
 @media(max-width:800px){nav .out{display:none}nav button{font-size:11px;padding:10px 0}}
+
+.mo{display:none}.qa{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.qa .ghost{padding:8px 14px}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.wk button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:8px 2px;cursor:pointer;color:inherit;min-height:112px}
+.wk button.on{border-color:#777}.wk i{width:55%;background:var(--tx);border-radius:4px;opacity:.85}.wk small{font-size:11px}
+.m{padding:12px 14px;border-radius:14px;margin:10px 0;white-space:pre-wrap;max-width:94%}.m.user{background:var(--tx);color:#000;margin-left:auto}.m.assistant{background:var(--s1);border:1px solid var(--line)}
+.chat-in{display:flex;gap:10px;position:sticky;bottom:16px;margin-top:18px}.chat-in input{margin:0}.chipb{margin:4px 6px 4px 0}
+@media(max-width:800px){.dm{display:none}.mo{display:block}.chat-in{bottom:88px}}
 </style></head><body>
 <div id="auth" hidden><form id="af"><h1>PRIVATE OS</h1>
 <label>Email<input name="email" type="email" required autocomplete="username"></label>
@@ -85,7 +92,7 @@ const CATS=['palestra','calcio','scuola','personale','relazioni','appuntamenti',
 const GL={palestra:'▲',calcio:'●',scuola:'■',personale:'◆',relazioni:'○',appuntamenti:'□',tempo_libero:'△',riposo:'◇',altro:'·'};
 const PRI=['alta','media','bassa'],RK={alta:0,media:1,bassa:2};
 const opts=(a,v)=>a.map(x=>`<option value="${x}" ${x===v?'selected':''}>${nm(x)}</option>`).join('');
-const S={wo:[],fk:'palestra',per:30,view:'dashboard',day:today(),ev:[],tk:[],sl:[],st:{},f:{st:'aperte',cat:'',pri:'',dt:''}};
+const S={ai:[],wo:[],fk:'palestra',per:30,view:'dashboard',day:today(),ev:[],tk:[],sl:[],st:{},f:{st:'aperte',cat:'',pri:'',dt:''}};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',3000)};
 const ok=async p=>{const r=await p;if(r.error){toast(r.error.message);throw r.error}return r.data};
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,fh=h=>h==null?'–':(Math.round(h*10)/10)+' h';
@@ -109,8 +116,8 @@ ok(SB.from('settings').select('*').maybeSingle()),
 ok(SB.from('workouts').select('*').gte('workout_date',from).order('workout_date',{ascending:false}))]);
 Object.assign(S,{ev,tk,sl,wo});S.st=st||await ok(SB.from('settings').insert({}).select().single())}
 const refresh=async()=>{await load();render()};
-function render(){const N=[['dashboard','Dashboard'],['agenda','Agenda'],['fitness','Fitness'],['sleep','Sonno'],['tasks','Attività'],['stats','Statistiche']];
-$('#nav').innerHTML=N.map(([v,l])=>`<button data-v="${v}" class="${S.view===v?'on':''}">${l}</button>`).join('')+'<button data-v="out" class="out">Esci</button>';
+function render(){const N=[['dashboard','Dashboard',''],['agenda','Agenda',''],['ai','Assistente',''],['fitness','Fitness',''],['sleep','Sonno','dm'],['tasks','Attività','dm'],['stats','Statistiche','dm'],['settings','Impostazioni','dm'],['more','Altro','mo']];
+$('#nav').innerHTML=N.map(([v,l,c])=>`<button data-v="${v}" class="${c} ${S.view===v||(v==='more'&&['sleep','tasks','stats','settings'].includes(S.view))?'on':''}">${l}</button>`).join('')+'<button data-v="out" class="out">Esci</button>';
 $('#main').innerHTML=V[S.view]()}
 
 /* componenti */
@@ -137,8 +144,10 @@ return `<div class="mu">${g}${S.st.display_name?', '+esc(S.st.display_name):''}<
 <div class="tiles"><div class="tile"><b>${ev.length}</b><small>impegni oggi</small></div><div class="tile"><b>${open.length}</b><small>attività da completare</small></div>
 <div class="tile"><b>${Math.floor(fr/60)}h ${fr%60}m</b><small>tempo libero, 8–22</small></div><div class="tile"><b>${ls?fh(+ls.hours_slept):'–'}</b><small>sonno ultima notte registrata</small></div>
 <div class="tile"><b>${wn}</b><small>impegni questa settimana</small></div><div class="tile"><b>${freeD}</b><small>giorni liberi da oggi a domenica</small></div><div class="tile"><b>${S.wo.filter(x=>x.workout_date>=wk).length}</b><small>allenamenti questa settimana</small></div></div>
+<div class="qa"><button class="ghost" data-a="evnew">+ Evento</button><button class="ghost" data-a="tnew">+ Attività</button><button class="ghost" data-a="snew">Registra la notte</button><button class="ghost" data-a="wonew">+ Allenamento</button></div>
 <div class="card"><h3>Today overview</h3><p class="mu" style="margin:0">${ev.length?`Oggi hai ${ev.length} ${ev.length==1?'impegno':'impegni'}`:'Oggi non hai impegni in agenda'}${due?` e ${due} ${due==1?'attività scaduta o in scadenza':'attività scadute o in scadenza'}`:''}.${nx?` Prossimo: ${esc(nx.title)}, ${nx.event_date===t?'alle '+hm(nx.start_time):new Date(nx.event_date+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}.`:''}</p></div>
 <div class="card"><h3>Daily focus</h3>${focus.length?focus.map(tkRow).join(''):'<p class="mu">Nessuna attività aperta. Aggiungine una dalla sezione Attività.</p>'}</div>
+${wkCard(t)}${slCard(t)}<div class="card"><h3>Chiedi all'assistente</h3>${['Come organizzo domani?','Quando vado in palestra questa settimana?','Analizza il mio sonno'].map(q=>`<button class="ghost chipb" data-a="ask" data-q="${q}">${q}</button>`).join('')}</div>
 <div class="card"><h3>Oggi in agenda</h3>${ev.length?ev.map(evRow).join(''):'<p class="mu">Giornata libera.</p>'}</div><p style="margin-top:22px"><button class="ghost" data-v="out">Esci</button></p>`};
 
 /* agenda */
@@ -239,14 +248,74 @@ return `<div class="top"><h2 class="big" style="font-size:32px">Statistiche</h2>
 <div class="card"><h3>Allenamenti${P===7?' per giorno':' per settimana'}</h3>${barSvg(wv,lb(wbk,P===7?1:2))}</div>
 <div class="card"><h3>Impegni per categoria</h3>${ce.length?ce.map(([c,n])=>`<div class="hb"><span>${nm(c)}</span><div><i style="width:${n/cm*100}%"></i></div><b>${n}</b></div>`).join(''):'<p class="mu">Nessun impegno nel periodo.</p>'}</div>`};
 
+/* dashboard: componenti */
+function wkCard(t){const wk=mon(t),D=[...Array(7)].map((_,i)=>addD(wk,i)),B=D.map(x=>S.ev.filter(e=>e.event_date===x).reduce((a,e)=>a+(e.start_time&&e.end_time?Math.max(0,mins(e.start_time,e.end_time)):60),0)),mx=Math.max(...B,240),tot=B.reduce((a,b)=>a+b,0),n=B.filter(b=>b>0).length;
+return `<div class="card"><h3>La settimana</h3><div class="wk">${D.map((x,i)=>`<button data-a="dayg" data-d="${x}" class="${x===t?'on':''}"><small>${new Date(x+'T12:00').toLocaleDateString('it-IT',{weekday:'short'})}</small><b>${+x.slice(8)}</b><i style="height:${Math.round(B[i]/mx*44)+3}px"></i><small>${B[i]?Math.round(B[i]/6)/10+' h':'libero'}</small></button>`).join('')}</div><p class="mu" style="margin:12px 0 0">${n===0?'Settimana ancora vuota.':tot/420>5?'Settimana molto carica: lascia spazio al riposo.':tot/420>2.5?'Settimana equilibrata.':'Settimana leggera.'} ${n} ${n==1?'giorno con impegni':'giorni con impegni'}, ${7-n} liberi.</p></div>`}
+function slCard(t){const g=+S.st.sleep_goal_hours,d=[...Array(7)].map((_,i)=>addD(t,i-6)),v=d.map(x=>{const r=S.sl.find(s=>s.sleep_date===x);return r?+r.hours_slept:0});
+return `<div class="card"><h3>Sonno, ultimi 7 giorni</h3>${v.some(Boolean)?barSvg(v,d.map(x=>+x.slice(8)),g):'<p class="mu">Registra la tua prima notte per vedere il grafico.</p>'}</div>`}
+
+/* assistente integrato (nessun servizio esterno, i dati restano nell'app) */
+const mn2=t=>+t.slice(0,2)*60+ +t.slice(3,5),tm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),nowM=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const dn=s=>new Date(s+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}),dw=s=>dn(s).split(' ')[0],hrs=m=>m>=60?Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':''):m+' min',fmt=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const openT=()=>S.tk.filter(x=>x.status!=='completata').sort((a,b)=>RK[a.priority]-RK[b.priority]||(a.due_date||'9').localeCompare(b.due_date||'9'));
+const load1=d=>S.ev.filter(e=>e.event_date===d).reduce((a,e)=>a+(e.start_time&&e.end_time?Math.max(0,mins(e.start_time,e.end_time)):60),0);
+function freeWin(day){let c=day===today()?Math.max(480,Math.ceil(nowM()/15)*15):480;const o=[];S.ev.filter(e=>e.event_date===day&&e.start_time&&e.end_time).map(e=>[mn2(e.start_time),mn2(e.end_time)]).sort((a,b)=>a[0]-b[0]).forEach(([a,b])=>{if(a-c>=30)o.push([c,a]);c=Math.max(c,b)});if(1320-c>=30)o.push([c,1320]);return o}
+function planDay(day){const ev=S.ev.filter(e=>e.event_date===day),W=freeWin(day).map(w=>[...w]),T=openT(),o=[`**${dn(day)}**`];
+o.push(ev.length?'Impegni in agenda:\n'+ev.map(e=>`• ${e.start_time?hm(e.start_time)+(e.end_time?'–'+hm(e.end_time):''):'tutto il giorno'}  ${e.title}`).join('\n'):'Non hai impegni in agenda.');
+const pl=[],un=[];for(const x of T.slice(0,6)){const d=x.estimated_minutes||30,w=W.find(w=>w[1]-w[0]>=d);if(w){pl.push(`• ${tm(w[0])}–${tm(w[0]+d)}  ${x.title}`);w[0]+=d+10}else un.push(x.title)}
+o.push(pl.length?'**Proposta** (non ho inserito nulla in agenda):\n'+pl.join('\n'):T.length?'Non c\'è uno spazio abbastanza lungo per le tue attività aperte.':'Non hai attività aperte da pianificare.');
+if(un.length)o.push('Non entrano in questa giornata: '+un.join(', ')+'.');
+const b=load1(day);o.push('**Consigli**\n'+[b>480?'• Giornata molto piena: non aggiungere altro e proteggi la sera.':ev.length?'• Carico nella norma.':'• Giornata libera: usala per le cose rimandate o per recuperare.',ev.some(e=>e.category==='palestra'||e.category==='calcio')?'• C\'è già un allenamento in agenda: tieni leggero il resto.':''].filter(Boolean).join('\n'));return o.join('\n\n')}
+function freeAn(day){const W=freeWin(day),T=openT(),U=new Set();if(!W.length)return `${dn(day)}: non ci sono spazi liberi di almeno 30 minuti tra le 8 e le 22.`;
+return `**Spazi liberi, ${dn(day)}**\n\n`+W.map(([a,b])=>{const f=T.find(x=>!U.has(x.id)&&(x.estimated_minutes||30)<=b-a);if(f)U.add(f.id);return `• ${tm(a)}–${tm(b)} (${hrs(b-a)}): `+(f?`ci sta "${f.title}" (${f.estimated_minutes||30} min)`:'nessuna attività aperta ci entra: puoi riposare o fare qualcosa per te')}).join('\n')+'\n\nÈ una proposta, non ho modificato niente.'}
+function planGym(){const t=today(),wk=mon(t),g=+S.st.weekly_gym_goal,done=S.wo.filter(x=>x.kind==='palestra'&&x.workout_date>=wk).length,pl=S.ev.filter(e=>e.category==='palestra'&&e.event_date>=t&&e.event_date<=addD(wk,6)).length,need=Math.max(0,g-done-pl),
+gd=new Set([...S.wo.filter(x=>x.kind==='palestra').map(x=>x.workout_date),...S.ev.filter(e=>e.category==='palestra').map(e=>e.event_date)]),days=[...Array(7)].map((_,i)=>addD(wk,i)).filter(d=>d>=t&&!gd.has(d)),
+sc=d=>load1(d)+(gd.has(addD(d,-1))||gd.has(addD(d,1))?300:0)+(S.ev.some(e=>e.event_date===d&&e.category==='calcio')?600:0),
+pick=days.sort((a,b)=>sc(a)-sc(b)).slice(0,need).sort(),o=[`**Palestra questa settimana**\n\nObiettivo ${g}, già fatti ${done}, già in agenda ${pl}.`];
+if(!g)o.push('Non hai impostato un obiettivo: puoi farlo in Impostazioni.');else if(need===0)o.push('Hai già coperto l\'obiettivo. Non serve aggiungere altro.');else if(!pick.length)o.push(`Te ne mancano ${need}, ma nei giorni rimasti non trovo posto adatto: forse conviene abbassare l'obiettivo di questa settimana.`);
+else o.push(`Te ne mancano ${need}. Giorni più adatti (poco carichi e lontani da altri allenamenti):\n`+pick.map(d=>{const w=freeWin(d).sort((a,b)=>b[1]-b[0]-(a[1]-a[0]))[0];return `• ${dn(d)}${w?', spazio libero '+tm(w[0])+'–'+tm(w[1]):''}`}).join('\n')+'\n\nÈ una proposta: nessun evento è stato creato.');return o.join('\n\n')}
+function sleepAn(){const t=today(),L=S.sl.filter(x=>x.hours_slept!=null),a=L.filter(x=>x.sleep_date>addD(t,-7)),b=L.filter(x=>x.sleep_date<=addD(t,-7)&&x.sleep_date>addD(t,-14)),g=+S.st.sleep_goal_hours;
+if(!a.length)return 'Non ci sono notti registrate negli ultimi 7 giorni. Registrane qualcuna dalla sezione Sonno e potrò analizzarle.';
+const A=avg(a.map(x=>+x.hours_slept)),B=b.length?avg(b.map(x=>+x.hours_slept)):null,o=[`**Sonno, ultimi 7 giorni**\n\nMedia ${fh(A)} su ${a.length} ${a.length==1?'notte registrata':'notti registrate'}, obiettivo ${g} h.`,A<g-.5?`Sei sotto l'obiettivo di circa ${fh(g-A)} a notte.`:'Sei in linea con il tuo obiettivo.'];
+if(B!=null)o.push(A<B-.3?`Hai dormito meno della settimana precedente (${fh(B)}).`:A>B+.3?`Hai dormito più della settimana precedente (${fh(B)}).`:'La durata è simile alla settimana precedente.');
+const bm=a.filter(x=>x.bedtime).map(x=>{const d=new Date(x.bedtime);return(d.getHours()*60+d.getMinutes()-1080+1440)%1440});
+if(bm.length>2){const m=avg(bm),sd=Math.sqrt(avg(bm.map(v=>(v-m)**2)));o.push(sd>60?`Vai a dormire a orari molto diversi (±${Math.round(sd)} min): fissarli rende più facile capire come cambia la durata.`:`Gli orari in cui vai a dormire sono abbastanza regolari (±${Math.round(sd)} min).`)}
+const w=a.filter(x=>x.wake_time).map(x=>{const d=new Date(x.wake_time);return d.getHours()*60+d.getMinutes()});
+if(w.length){const wm=Math.round(avg(w)),bed=(wm-Math.round(g*60)+1440)%1440,bM=bed<600?bed+1440:bed;o.push(`**Serata:** per svegliarti verso le ${tm(wm)} e dormire ${g} h, l'ora giusta per essere a letto è circa le ${tm(bed)}.`);
+const late=S.ev.filter(e=>e.end_time&&e.event_date>=t&&e.event_date<=addD(t,3)&&mn2(e.end_time)>bM-60&&mn2(e.end_time)<1440);if(late.length)o.push('Attenzione: nei prossimi giorni '+late.map(e=>`"${e.title}" finisce alle ${hm(e.end_time)}`).join(', ')+', troppo a ridosso di quell\'ora.')}
+return o.join('\n\n')}
+function weekAn(){const t=today(),wk=mon(t),D=[...Array(7)].map((_,i)=>addD(wk,i)),B=D.map(load1),hv=D.filter((d,i)=>B[i]>420),fr=D.filter((d,i)=>!B[i]&&d>=t);
+return '**La tua settimana**\n\n'+D.map((d,i)=>`• ${dw(d)} ${+d.slice(8)}: ${B[i]?hrs(B[i]):'libero'}`).join('\n')+`\n\n${hv.length?'Giornate cariche: '+hv.map(dw).join(', ')+'. Se puoi, sposta qualcosa verso i giorni più leggeri.':'Nessuna giornata sovraccarica.'}${fr.length?'\nGiorni liberi: '+fr.map(dw).join(', ')+'.':''}`}
+function topTasks(){const T=openT().slice(0,5);return T.length?'**Le tue priorità adesso**\n\n'+T.map((x,i)=>`${i+1}. ${x.title} (priorità ${x.priority}${x.due_date?', scadenza '+x.due_date.slice(8)+'/'+x.due_date.slice(5,7):''})`).join('\n'):'Non hai attività aperte.'}
+function reply(q){const s=q.toLowerCase(),t=today(),d=/dopodomani/.test(s)?addD(t,2):/domani/.test(s)?addD(t,1):t;
+if(/palestra|allen|workout/.test(s))return planGym();if(/sonno|dorm|letto/.test(s))return sleepAn();
+if(/ore libere|tempo libero|libero|libera|buco/.test(s)&&!/settimana/.test(s))return freeAn(d);if(/settimana|carico|sovracc/.test(s))return weekAn();
+if(/priorit|cosa devo|attivit|task|da fare/.test(s))return topTasks();if(/organizz|giornata|domani|oggi|programma|pianific/.test(s))return planDay(d);
+return 'Non ho capito la richiesta. Posso aiutarti con:\n• organizzare oggi o domani\n• trovare le ore libere\n• scegliere i giorni per la palestra\n• analizzare il sonno\n• vedere il carico della settimana\n• dirti le priorità'}
+V.ai=()=>{const P=['Come organizzo domani?','Oggi ho due ore libere, cosa faccio?','Quando vado in palestra questa settimana?','Analizza il mio sonno','Com\'è la mia settimana?','Quali sono le mie priorità?'];
+return `<div class="top"><h2 class="big" style="font-size:32px">Assistente</h2>${S.ai.length?'<button class="ghost" data-a="aiclr">Nuova conversazione</button>':''}</div>
+<p class="mu" style="margin:0 0 8px">Lavora sui dati della tua app, senza inviarli a nessuno. Propone e consiglia: non modifica né cancella mai nulla da solo.</p>
+<div>${S.ai.length?S.ai.map(m=>`<div class="m ${m.role}">${fmt(m.content)}</div>`).join(''):`<div class="card">${P.map(q=>`<button class="ghost chipb" data-a="ask" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}</div>
+<form id="cf" class="chat-in"><input name="q" placeholder="Scrivi una richiesta" autocomplete="off" required><button class="pri">Invia</button></form>`};
+
+/* altro e impostazioni */
+V.more=()=>`<h2 class="big" style="font-size:32px">Altro</h2><div class="card">${[['sleep','Sonno'],['tasks','Attività'],['stats','Statistiche'],['settings','Impostazioni']].map(([v,l])=>`<div class="row" data-v="${v}"><b>${l}</b><span class="gl">›</span></div>`).join('')}</div>`;
+V.settings=()=>{const s=S.st;return `<h2 class="big" style="font-size:32px">Impostazioni</h2>
+<div class="card"><h3>Profilo</h3><label>Il tuo nome<input data-s="display_name" data-t="s" value="${esc(s.display_name)}"></label></div>
+<div class="card"><h3>Obiettivi</h3><div class="two"><label>Sonno, ore per notte<input type="number" step=".5" min="3" max="14" data-s="sleep_goal_hours" value="${s.sleep_goal_hours}"></label><label>Soglia notte sufficiente<input type="number" step=".5" min="2" max="14" data-s="sleep_min_hours" value="${s.sleep_min_hours}"></label></div><label>Allenamenti in palestra a settimana<input type="number" min="0" max="14" data-s="weekly_gym_goal" value="${s.weekly_gym_goal}"></label></div>
+<div class="card"><h3>I tuoi dati</h3><p class="mu" style="margin-top:0">Sono nel tuo database privato e li vedi solo tu. Scarica ogni tanto una copia di sicurezza.</p><button class="ghost" data-a="export">Scarica backup (JSON)</button></div>
+<div class="card"><h3>Notifiche</h3><p class="mu" style="margin:0">I promemoria vengono salvati, ma le notifiche non sono ancora attive. Le aggiungo in una prossima parte e le proviamo insieme sul tuo iPhone.</p></div>
+<div class="card"><h3>Account</h3><button class="ghost" data-v="out">Esci</button></div>`};
+
 /* eventi dell'interfaccia */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a],[data-v]');if(!b)return;const D=b.dataset,id=D.id;
 if(D.v){if(D.v==='out')return SB.auth.signOut();S.view=D.v;render();return scrollTo(0,0)}
-const A={wo:()=>woForm(S.wo.find(x=>x.id===id)),wonew:()=>woForm(),wotab:()=>{S.fk=D.k;render()},per:()=>{S.per=+D.n;render()},wofrom:()=>{const e=S.ev.find(x=>x.id===id),m=e.start_time&&e.end_time?mins(e.start_time,e.end_time):null;woForm({kind:e.category,workout_date:e.event_date,duration_minutes:m>0?m:null,event_id:e.id,session_type:e.title})},ev:()=>evForm(S.ev.find(x=>x.id===id)),evnew:()=>evForm(),day:()=>{S.day=D.d;render()},mv:()=>{S.day=D.n==='0'?today():addD(S.day,+D.n);render()},
+const A={ask:()=>{S.view='ai';S.ai.push({role:'user',content:D.q},{role:'assistant',content:reply(D.q)});render();scrollTo(0,document.body.scrollHeight)},aiclr:()=>{S.ai=[];render()},dayg:()=>{S.day=D.d;S.view='agenda';render()},export:async()=>{const o={};for(const k of ['settings','events','tasks','workouts','sleep_logs','goals'])o[k]=await ok(SB.from(k).select('*'));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download='private-os-backup-'+today()+'.json';a.click()},wo:()=>woForm(S.wo.find(x=>x.id===id)),wonew:()=>woForm(),wotab:()=>{S.fk=D.k;render()},per:()=>{S.per=+D.n;render()},wofrom:()=>{const e=S.ev.find(x=>x.id===id),m=e.start_time&&e.end_time?mins(e.start_time,e.end_time):null;woForm({kind:e.category,workout_date:e.event_date,duration_minutes:m>0?m:null,event_id:e.id,session_type:e.title})},ev:()=>evForm(S.ev.find(x=>x.id===id)),evnew:()=>evForm(),day:()=>{S.day=D.d;render()},mv:()=>{S.day=D.n==='0'?today():addD(S.day,+D.n);render()},
 t:()=>tkForm(S.tk.find(x=>x.id===id)),tnew:()=>tkForm(),snew:()=>slForm(S.sl.find(x=>x.sleep_date===today())),sl:()=>slForm(S.sl.find(x=>x.id===id)),
 tdone:()=>{const x=S.tk.find(x=>x.id===id),d=x.status==='completata';return put('tasks',id,{status:d?'da_iniziare':'completata',completed_at:d?null:new Date().toISOString()})}};
 try{await A[D.a]()}catch{}});
+document.addEventListener('submit',e=>{if(e.target.id!=='cf')return;e.preventDefault();const q=String(new FormData(e.target).get('q')).trim();if(!q)return;S.ai.push({role:'user',content:q},{role:'assistant',content:reply(q)});render();scrollTo(0,document.body.scrollHeight)});
 document.addEventListener('change',async e=>{const D=e.target.dataset;if(D.f){S.f[D.f]=e.target.value;render()}
-if(D.s){const v=+e.target.value;try{await ok(SB.from('settings').update({[D.s]:v}).eq('user_id',S.uid));S.st[D.s]=v;render()}catch{}}});
+if(D.s){const el=e.target,v=el.dataset.t==='s'?el.value:+el.value;try{await ok(SB.from('settings').update({[D.s]:v}).eq('user_id',S.uid));S.st[D.s]=v;render()}catch{}}});
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
 </script></body></html>

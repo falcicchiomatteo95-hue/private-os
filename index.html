@@ -113,16 +113,16 @@ if(r.error)return toast(r.error.message);if(up&&!r.data.session)toast('Controlla
 let booted=false;
 async function boot(s){if(booted)return;booted=true;S.uid=s.user.id;$('#auth').hidden=true;$('#app').hidden=false;await load();render()}
 SB.auth.getSession().then(({data})=>data.session?boot(data.session):($('#auth').hidden=false));
-SB.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_IN'&&s)boot(s);if(ev==='SIGNED_OUT'){booted=false;$('#app').hidden=true;$('#auth').hidden=false}});
+SB.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_IN'&&s)boot(s);if(ev==='SIGNED_OUT'){booted=false;Object.assign(S,{ai:[],wo:[],ev:[],tk:[],sl:[],st:{},uid:null,view:'dashboard',day:today(),fk:'palestra',per:30,f:{st:'aperte',cat:'',pri:'',dt:''}});$('#main').innerHTML='';$('#nav').innerHTML='';$('#dlg').close();$('#frm').innerHTML='';$('#af').reset();$('#app').hidden=true;$('#auth').hidden=false}});
 
 /* dati */
 async function load(){const from=addD(today(),-90);
 const [ev,tk,sl,st,wo]=await Promise.all([
-ok(SB.from('events').select('*').gte('event_date',from).order('event_date').order('start_time')),
-ok(SB.from('tasks').select('*').order('created_at',{ascending:false})),
-ok(SB.from('sleep_logs').select('*').gte('sleep_date',from).order('sleep_date',{ascending:false})),
-ok(SB.from('settings').select('*').maybeSingle()),
-ok(SB.from('workouts').select('*').gte('workout_date',from).order('workout_date',{ascending:false}))]);
+ok(SB.from('events').select('*').eq('user_id',S.uid).gte('event_date',from).order('event_date').order('start_time')),
+ok(SB.from('tasks').select('*').eq('user_id',S.uid).order('created_at',{ascending:false})),
+ok(SB.from('sleep_logs').select('*').eq('user_id',S.uid).gte('sleep_date',from).order('sleep_date',{ascending:false})),
+ok(SB.from('settings').select('*').eq('user_id',S.uid).maybeSingle()),
+ok(SB.from('workouts').select('*').eq('user_id',S.uid).gte('workout_date',from).order('workout_date',{ascending:false}))]);
 Object.assign(S,{ev,tk,sl,wo});S.st=st||await ok(SB.from('settings').insert({}).select().single())}
 const refresh=async()=>{await load();render()};
 function render(){const N=[['dashboard','Dashboard',''],['agenda','Agenda',''],['ai','Assistente',''],['fitness','Fitness',''],['charts','Grafici','dm'],['sleep','Sonno','dm'],['tasks','Attività','dm'],['stats','Statistiche','dm'],['registro','Registro','dm'],['settings','Impostazioni','dm'],['more','Altro','mo']];
@@ -362,7 +362,7 @@ V.registro=()=>`<h2 class="big" style="font-size:32px">Registro elettronico</h2>
 /* eventi dell'interfaccia */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a],[data-v]');if(!b)return;const D=b.dataset,id=D.id;
 if(D.v){if(D.v==='out')return SB.auth.signOut();S.view=D.v;render();return scrollTo(0,0)}
-const A={ask:()=>{S.view='ai';S.ai.push({role:'user',content:D.q},{role:'assistant',content:reply(D.q)});render();scrollTo(0,document.body.scrollHeight)},aiclr:()=>{S.ai=[];render()},dayg:()=>{S.day=D.d;S.view='agenda';render()},export:async()=>{const o={};for(const k of ['settings','events','tasks','workouts','sleep_logs','goals'])o[k]=await ok(SB.from(k).select('*'));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download='private-os-backup-'+today()+'.json';a.click()},wo:()=>woForm(S.wo.find(x=>x.id===id)),wonew:()=>woForm(),wotab:()=>{S.fk=D.k;render()},per:()=>{S.per=+D.n;render()},wofrom:()=>{const e=S.ev.find(x=>x.id===id),m=e.start_time&&e.end_time?mins(e.start_time,e.end_time):null;woForm({kind:e.category,workout_date:e.event_date,duration_minutes:m>0?m:null,event_id:e.id,session_type:e.title})},ev:()=>evForm(S.ev.find(x=>x.id===id)),evnew:()=>evForm(),day:()=>{S.day=D.d;render()},mv:()=>{S.day=D.n==='0'?today():addD(S.day,+D.n);render()},
+const A={ask:()=>{S.view='ai';S.ai.push({role:'user',content:D.q},{role:'assistant',content:reply(D.q)});render();scrollTo(0,document.body.scrollHeight)},aiclr:()=>{S.ai=[];render()},dayg:()=>{S.day=D.d;S.view='agenda';render()},export:async()=>{const o={};for(const k of ['settings','events','tasks','workouts','sleep_logs','goals'])o[k]=await ok(SB.from(k).select('*').eq('user_id',S.uid));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download='private-os-backup-'+today()+'.json';a.click()},wo:()=>woForm(S.wo.find(x=>x.id===id)),wonew:()=>woForm(),wotab:()=>{S.fk=D.k;render()},per:()=>{S.per=+D.n;render()},wofrom:()=>{const e=S.ev.find(x=>x.id===id),m=e.start_time&&e.end_time?mins(e.start_time,e.end_time):null;woForm({kind:e.category,workout_date:e.event_date,duration_minutes:m>0?m:null,event_id:e.id,session_type:e.title})},ev:()=>evForm(S.ev.find(x=>x.id===id)),evnew:()=>evForm(),day:()=>{S.day=D.d;render()},mv:()=>{S.day=D.n==='0'?today():addD(S.day,+D.n);render()},
 t:()=>tkForm(S.tk.find(x=>x.id===id)),tnew:()=>tkForm(),snew:()=>slForm(S.sl.find(x=>x.sleep_date===today())),sl:()=>slForm(S.sl.find(x=>x.id===id)),
 tdone:()=>{const x=S.tk.find(x=>x.id===id),d=x.status==='completata';return put('tasks',id,{status:d?'da_iniziare':'completata',completed_at:d?null:new Date().toISOString()})}};
 try{await A[D.a]()}catch{}});

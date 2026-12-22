@@ -81,6 +81,7 @@ main>*{animation:in .3s ease both}@keyframes in{from{opacity:0;transform:transla
 .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}.g2 .card{margin-top:0}
 .dn{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.dn>div{flex:1;min-width:140px}.lg{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px;color:var(--mu)}.lg i{width:10px;height:10px;border-radius:3px;flex:none}.lg b{margin-left:auto;color:var(--tx);font-weight:600}
 .rings{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}.rg b{display:block;font-weight:600;margin-top:4px}.rg small{display:block}
+.ex{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px;margin-top:6px}.ex input{margin:0}
 </style></head><body>
 <div id="auth" hidden><form id="af"><h1>PRIVATE OS</h1>
 <label>Email<input name="email" type="email" required autocomplete="username"></label>
@@ -113,20 +114,20 @@ if(r.error)return toast(r.error.message);if(up&&!r.data.session)toast('Controlla
 let booted=false;
 async function boot(s){if(booted)return;booted=true;S.uid=s.user.id;$('#auth').hidden=true;$('#app').hidden=false;await load();render()}
 SB.auth.getSession().then(({data})=>data.session?boot(data.session):($('#auth').hidden=false));
-SB.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_IN'&&s)boot(s);if(ev==='SIGNED_OUT'){booted=false;Object.assign(S,{ai:[],wo:[],ev:[],tk:[],sl:[],st:{},uid:null,view:'dashboard',day:today(),fk:'palestra',per:30,f:{st:'aperte',cat:'',pri:'',dt:''}});$('#main').innerHTML='';$('#nav').innerHTML='';$('#dlg').close();$('#frm').innerHTML='';$('#af').reset();$('#app').hidden=true;$('#auth').hidden=false}});
+SB.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_IN'&&s)boot(s);if(ev==='SIGNED_OUT'){booted=false;$('#app').hidden=true;$('#auth').hidden=false}});
 
 /* dati */
 async function load(){const from=addD(today(),-90);
 const [ev,tk,sl,st,wo]=await Promise.all([
-ok(SB.from('events').select('*').eq('user_id',S.uid).gte('event_date',from).order('event_date').order('start_time')),
-ok(SB.from('tasks').select('*').eq('user_id',S.uid).order('created_at',{ascending:false})),
-ok(SB.from('sleep_logs').select('*').eq('user_id',S.uid).gte('sleep_date',from).order('sleep_date',{ascending:false})),
-ok(SB.from('settings').select('*').eq('user_id',S.uid).maybeSingle()),
-ok(SB.from('workouts').select('*').eq('user_id',S.uid).gte('workout_date',from).order('workout_date',{ascending:false}))]);
+ok(SB.from('events').select('*').gte('event_date',from).order('event_date').order('start_time')),
+ok(SB.from('tasks').select('*').order('created_at',{ascending:false})),
+ok(SB.from('sleep_logs').select('*').gte('sleep_date',from).order('sleep_date',{ascending:false})),
+ok(SB.from('settings').select('*').maybeSingle()),
+ok(SB.from('workouts').select('*').gte('workout_date',addD(today(),-365)).order('workout_date',{ascending:false}))]);
 Object.assign(S,{ev,tk,sl,wo});S.st=st||await ok(SB.from('settings').insert({}).select().single())}
 const refresh=async()=>{await load();render()};
-function render(){const N=[['dashboard','Dashboard',''],['agenda','Agenda',''],['ai','Assistente',''],['fitness','Fitness',''],['charts','Grafici','dm'],['sleep','Sonno','dm'],['tasks','Attività','dm'],['stats','Statistiche','dm'],['registro','Registro','dm'],['settings','Impostazioni','dm'],['more','Altro','mo']];
-$('#nav').innerHTML=N.map(([v,l,c])=>`<button data-v="${v}" class="${c} ${S.view===v||(v==='more'&&['charts','sleep','tasks','stats','registro','settings'].includes(S.view))?'on':''}">${l}</button>`).join('')+'<button data-v="out" class="out">Esci</button>';
+function render(){const N=[['dashboard','Dashboard',''],['agenda','Agenda',''],['ai','Assistente',''],['fitness','Fitness',''],['charts','Grafici','dm'],['sleep','Sonno','dm'],['tasks','Attività','dm'],['stats','Statistiche','dm'],['registro','Registro','dm'],['gemini','Gemini','dm'],['settings','Impostazioni','dm'],['more','Altro','mo']];
+$('#nav').innerHTML=N.map(([v,l,c])=>`<button data-v="${v}" class="${c} ${S.view===v||(v==='more'&&['charts','sleep','tasks','stats','registro','gemini','settings'].includes(S.view))?'on':''}">${l}</button>`).join('')+'<button data-v="out" class="out">Esci</button>';
 $('#main').innerHTML=V[S.view]()}
 
 /* componenti */
@@ -153,7 +154,7 @@ return `<div class="mu">${g}${S.st.display_name?', '+esc(S.st.display_name):''}<
 <div class="tiles"><div class="tile"><b>${ev.length}</b><small>impegni oggi</small></div><div class="tile"><b>${open.length}</b><small>attività da completare</small></div>
 <div class="tile"><b>${Math.floor(fr/60)}h ${fr%60}m</b><small>tempo libero, 8–22</small></div><div class="tile"><b style="color:${ls?(+ls.hours_slept>=+S.st.sleep_min_hours?'var(--ok)':'var(--wn)'):'inherit'}">${ls?fh(+ls.hours_slept):'–'}</b><small>sonno ultima notte registrata</small></div>
 <div class="tile"><b>${wn}</b><small>impegni questa settimana</small></div><div class="tile"><b>${freeD}</b><small>giorni liberi da oggi a domenica</small></div><div class="tile"><b>${S.wo.filter(x=>x.workout_date>=wk).length}</b><small>allenamenti questa settimana</small></div></div>
-<div class="qa"><button class="ghost" style="color:var(--in)" data-a="evnew">+ Evento</button><button class="ghost" style="color:var(--ok)" data-a="tnew">+ Attività</button><button class="ghost" style="color:var(--vi)" data-a="snew">Registra la notte</button><button class="ghost" style="color:var(--wn)" data-a="wonew">+ Allenamento</button><a class="ghost" href="https://www.gestcfp.com/portale/galdus/web/registro/login.php" target="_blank" rel="noopener noreferrer">Registro elettronico</a></div>
+<div class="qa"><button class="ghost" style="color:var(--in)" data-a="evnew">+ Evento</button><button class="ghost" style="color:var(--ok)" data-a="tnew">+ Attività</button><button class="ghost" style="color:var(--vi)" data-a="snew">Registra la notte</button><button class="ghost" style="color:var(--wn)" data-a="wonew">+ Allenamento</button><a class="ghost" href="https://www.gestcfp.com/portale/galdus/web/registro/login.php" target="_blank" rel="noopener noreferrer">Registro elettronico</a><a class="ghost" href="https://gemini.google.com/app?hl=it&amp;pli=1" target="_blank" rel="noopener noreferrer">Gemini</a></div>
 <div class="card"><h3>Today overview</h3><p class="mu" style="margin:0">${ev.length?`Oggi hai ${ev.length} ${ev.length==1?'impegno':'impegni'}`:'Oggi non hai impegni in agenda'}${due?` e ${due} ${due==1?'attività scaduta o in scadenza':'attività scadute o in scadenza'}`:''}.${nx?` Prossimo: ${esc(nx.title)}, ${nx.event_date===t?'alle '+hm(nx.start_time):new Date(nx.event_date+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}.`:''}</p></div>
 <div class="card"><h3>Daily focus</h3>${focus.length?focus.map(tkRow).join(''):'<p class="mu">Nessuna attività aperta. Aggiungine una dalla sezione Attività.</p>'}</div>
 ${wkCard(t)}${slCard(t)}<div class="card"><h3>Chiedi all'assistente</h3>${['Come organizzo domani?','Quando vado in palestra questa settimana?','Analizza il mio sonno'].map(q=>`<button class="ghost chipb" data-a="ask" data-q="${q}">${q}</button>`).join('')}</div>
@@ -218,25 +219,41 @@ return `<svg viewBox="0 0 300 112" width="100%">${goal?`<line x1="0" x2="300" y1
 const mins=(a,b)=>+hm(b).slice(0,2)*60+ +hm(b).slice(3)-(+hm(a).slice(0,2)*60+ +hm(a).slice(3));
 
 /* fitness */
+const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+const exRow=(e={})=>`<div class="ex"><input name="ex_n" placeholder="Esercizio" value="${esc(e.name)}"><input name="ex_s" type="number" min="1" placeholder="Serie" value="${e.sets||''}"><input name="ex_r" type="number" min="1" placeholder="Rip." value="${e.reps||''}"><input name="ex_w" type="number" step=".5" min="0" placeholder="Kg" value="${e.weight??''}"></div>`;
 V.fitness=()=>{const t=today(),k=S.fk,wk=mon(t),L=S.wo.filter(x=>x.kind===k),d30=L.filter(x=>x.workout_date>addD(t,-30)),
 w7=L.filter(x=>x.workout_date>=wk).length,mo=L.filter(x=>x.workout_date.slice(0,7)===t.slice(0,7)).length,
-mn=d30.reduce((a,x)=>a+(x.duration_minutes||0),0),ints=d30.filter(x=>x.intensity).map(x=>x.intensity),
+mn=d30.reduce((a,x)=>a+(x.duration_minutes||0),0),ints=d30.filter(x=>x.intensity).map(x=>x.intensity),rt=d30.filter(x=>x.performance_rating).map(x=>x.performance_rating),
+vol=d30.reduce((a,x)=>a+(x.exercises||[]).reduce((b,e)=>b+(e.sets||0)*(e.reps||0)*(e.weight||0),0),0),
 act=new Set(S.wo.filter(x=>x.workout_date>addD(t,-7)).map(x=>x.workout_date)).size,
 up=S.ev.filter(e=>(e.category==='palestra'||e.category==='calcio')&&e.event_date>=t&&e.event_date<=addD(t,7)),
-wb=[...Array(8)].map((_,i)=>addD(wk,-7*(7-i))),wv=wb.map(a=>L.filter(x=>x.workout_date>=a&&x.workout_date<=addD(a,6)).length),g=+S.st.weekly_gym_goal;
+wb=[...Array(8)].map((_,i)=>addD(wk,-7*(7-i))),wv=wb.map(a=>L.filter(x=>x.workout_date>=a&&x.workout_date<=addD(a,6)).length),g=+S.st.weekly_gym_goal,
+mb=[...Array(12)].map((_,i)=>{const d=new Date(t+'T12:00');d.setDate(1);d.setMonth(d.getMonth()-(11-i));return iso(d).slice(0,7)}),mv=mb.map(m=>L.filter(x=>x.workout_date.slice(0,7)===m).length),
+EX={};L.forEach(x=>(x.exercises||[]).forEach(e=>{if(e.name&&e.weight)(EX[e.name.toLowerCase()]=EX[e.name.toLowerCase()]||[]).push([x.workout_date,e.weight])}));
+const best=Object.entries(EX).sort((a,b)=>b[1].length-a[1].length)[0],ep=best&&best[1].length>1?best[1].sort((a,b)=>a[0]<b[0]?-1:1):null,rs=L.filter(x=>x.performance_rating).slice(0,12).reverse();
 return `<div class="top"><h2 class="big" style="font-size:32px">Fitness</h2><button class="pri" data-a="wonew">Registra allenamento</button></div>
 <div class="seg">${['palestra','calcio'].map(x=>`<button data-a="wotab" data-k="${x}" class="${k===x?'on':''}">${x}</button>`).join('')}</div>
-<div class="tiles"><div class="tile"><b>${k==='palestra'?w7+'/'+g:w7}</b><small>questa settimana</small></div><div class="tile"><b>${mo}</b><small>questo mese</small></div><div class="tile"><b>${fh(mn/60)}</b><small>ore negli ultimi 30 giorni</small></div><div class="tile"><b>${ints.length?(avg(ints)).toFixed(1):'–'}</b><small>intensità media</small></div><div class="tile"><b>${7-act}</b><small>giorni di recupero su 7</small></div></div>
-<div class="card"><h3>Allenamenti per settimana, ultime 8</h3>${barSvg(wv,wb.map(a=>+a.slice(8)),k==='palestra'?g:0)}</div>
+<div class="tiles"><div class="tile"><b>${k==='palestra'?w7+'/'+g:w7}</b><small>questa settimana</small></div><div class="tile"><b>${mo}</b><small>questo mese</small></div><div class="tile"><b>${fh(mn/60)}</b><small>ore negli ultimi 30 giorni</small></div><div class="tile"><b>${ints.length?avg(ints).toFixed(1):'–'}</b><small>intensità media</small></div>
+<div class="tile"><b>${k==='palestra'?(vol?Math.round(vol).toLocaleString('it-IT')+' kg':'–'):(rt.length?avg(rt).toFixed(1):'–')}</b><small>${k==='palestra'?'volume sollevato, 30 giorni':'valutazione media, 30 giorni'}</small></div><div class="tile"><b>${Math.round(wv.filter(n=>n>0).length/8*100)}%</b><small>costanza, ultime 8 settimane</small></div><div class="tile"><b>${7-act}</b><small>giorni di recupero su 7</small></div></div>
+<div class="g2" style="margin-top:16px"><div class="card"><h3>Allenamenti per settimana, ultime 8</h3>${barSvg(wv,wb.map(a=>+a.slice(8)),k==='palestra'?g:0)}</div><div class="card"><h3>Sessioni per mese, ultimi 12</h3>${barSvg(mv,mb.map(m=>'GFMAMGLASOND'[+m.slice(5)-1]))}</div>
+${k==='calcio'&&rs.length>1?`<div class="card"><h3>Valutazione delle prestazioni</h3>${lineSvg(rs.map(x=>x.performance_rating),rs.map(x=>+x.workout_date.slice(8)),0,10)}</div>`:''}
+${k==='palestra'&&ep?`<div class="card"><h3>Progressione carico: ${esc(cap(best[0]))}</h3>${lineSvg(ep.map(p=>p[1]),ep.map(p=>+p[0].slice(8)))}</div>`:''}</div>
 ${up.length?`<div class="card"><h3>Programmati nei prossimi 7 giorni</h3>${up.map(e=>`<div class="row" data-a="wofrom" data-id="${e.id}"><span class="gl">${GL[e.category]}</span><div><b>${esc(e.title)}</b><small>${new Date(e.event_date+'T12:00').toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'})} ${hm(e.start_time)}</small></div><span class="chip">Registra</span></div>`).join('')}<small>Un allenamento programmato non conta finché non lo registri tu.</small></div>`:''}
-<div class="card"><h3>Registro ${k}</h3>${L.length?L.slice(0,15).map(x=>`<div class="row" data-a="wo" data-id="${x.id}"><div><b>${esc(x.session_type||nm(x.kind))}</b><small>${new Date(x.workout_date+'T12:00').toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'})}${x.muscle_groups?.length?', '+esc(x.muscle_groups.join(', ')):''}</small></div>${x.duration_minutes?`<span class="chip">${x.duration_minutes} min</span>`:''}${x.intensity?`<span class="chip">intensità ${x.intensity}/10</span>`:''}</div>`).join(''):'<p class="mu">Nessun allenamento registrato.</p>'}</div>
+<div class="card"><h3>Registro ${k}</h3>${L.length?L.slice(0,15).map(x=>`<div class="row" data-a="wo" data-id="${x.id}"><div><b>${esc(x.session_type||nm(x.kind))}</b><small>${new Date(x.workout_date+'T12:00').toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'})}${x.position?', '+esc(x.position):''}${x.muscle_groups?.length?', '+esc(x.muscle_groups.join(', ')):''}</small></div>${x.exercises?.length?`<span class="chip">${x.exercises.length} esercizi</span>`:''}${x.performance_rating?`<span class="chip">voto ${x.performance_rating}/10</span>`:''}${x.duration_minutes?`<span class="chip">${x.duration_minutes} min</span>`:''}${x.intensity?`<span class="chip">intensità ${x.intensity}/10</span>`:''}</div>`).join(''):'<p class="mu">Nessun allenamento registrato.</p>'}</div>
 ${k==='palestra'?`<div class="card"><h3>Obiettivo</h3><label>Allenamenti in palestra a settimana<input type="number" min="0" max="14" data-s="weekly_gym_goal" value="${g}"></label></div>`:''}`};
-function woForm(x={}){modal(x.id?'Modifica allenamento':'Registra allenamento',`<input type="hidden" name="event_id" value="${x.event_id||''}"><div class="two"><label>Tipo<select name="kind">${opts(['palestra','calcio'],x.kind||S.fk)}</select></label><label>Giorno<input type="date" name="workout_date" required value="${x.workout_date||today()}"></label></div>
+function woForm(x={}){const k0=x.kind||S.fk,ex=x.exercises?.length?x.exercises:[{}];
+modal(x.id?'Modifica allenamento':'Registra allenamento',`<input type="hidden" name="event_id" value="${x.event_id||''}"><div class="two"><label>Tipo<select name="kind">${opts(['palestra','calcio'],k0)}</select></label><label>Giorno<input type="date" name="workout_date" required value="${x.workout_date||today()}"></label></div>
 <label>Tipologia (allenamento, partita, push, gambe…)<input name="session_type" list="ty" value="${esc(x.session_type)}"></label><datalist id="ty"><option>Allenamento</option><option>Partita</option><option>Push</option><option>Pull</option><option>Gambe</option><option>Full body</option></datalist>
-<label>Gruppi muscolari, separati da virgola (palestra)<input name="muscle_groups" value="${esc((x.muscle_groups||[]).join(', '))}"></label>
 <div class="two"><label>Durata (minuti)<input type="number" min="1" name="duration_minutes" value="${x.duration_minutes||''}"></label><label>Intensità percepita (1-10)<input type="number" min="1" max="10" name="intensity" value="${x.intensity||''}"></label></div>
+<div id="fg" ${k0==='palestra'?'':'hidden'}><label>Gruppi muscolari, separati da virgola<input name="muscle_groups" value="${esc((x.muscle_groups||[]).join(', '))}"></label><label>Esercizi: nome, serie, ripetizioni, peso</label><div id="exl">${ex.map(exRow).join('')}</div><button type="button" class="ghost" data-a="exadd" style="margin-top:10px">+ Aggiungi esercizio</button></div>
+<div id="fc" ${k0==='calcio'?'':'hidden'}><div class="two"><label>Posizione in campo<input name="position" list="po" value="${esc(x.position)}"></label><label>Tipo di lavoro<input name="work_type" list="wt" value="${esc(x.work_type)}"></label></div><datalist id="po"><option>Portiere</option><option>Difensore centrale</option><option>Terzino</option><option>Centrocampista</option><option>Esterno</option><option>Trequartista</option><option>Attaccante</option></datalist><datalist id="wt"><option>Tecnica</option><option>Tattica</option><option>Atletico</option><option>Partitella</option><option>Partita</option><option>Forza</option></datalist><label>Valutazione della prestazione (1-10)<input type="number" min="1" max="10" name="performance_rating" value="${x.performance_rating||''}"></label></div>
 <label>Sensazioni<input name="feelings" value="${esc(x.feelings)}"></label><label>Note sulla prestazione<textarea name="notes">${esc(x.notes)}</textarea></label>`,
-d=>{d.muscle_groups=d.muscle_groups?d.muscle_groups.split(',').map(s=>s.trim()).filter(Boolean):[];['duration_minutes','intensity'].forEach(k=>{if(d[k]!=null)d[k]=+d[k]});S.fk=d.kind;return put('workouts',x.id,d)},x.id&&(()=>rem('workouts',x.id)))}
+d=>{const f=new FormData($('#frm')),N=f.getAll('ex_n'),Sx=f.getAll('ex_s'),Rx=f.getAll('ex_r'),Wx=f.getAll('ex_w');['ex_n','ex_s','ex_r','ex_w'].forEach(k=>delete d[k]);
+d.exercises=d.kind==='palestra'?N.map((n,i)=>({name:n.trim(),sets:+Sx[i]||null,reps:+Rx[i]||null,weight:Wx[i]===''?null:+Wx[i]})).filter(e=>e.name):[];
+if(d.kind==='palestra'){d.position=d.work_type=d.performance_rating=null}else d.muscle_groups=null;
+d.muscle_groups=d.muscle_groups?d.muscle_groups.split(',').map(z=>z.trim()).filter(Boolean):[];['duration_minutes','intensity','performance_rating'].forEach(k=>{if(d[k]!=null)d[k]=+d[k]});S.fk=d.kind;return put('workouts',x.id,d)},x.id&&(()=>rem('workouts',x.id)))}
+
+V.gemini=()=>`<h2 class="big" style="font-size:32px">Gemini</h2><div class="card"><p class="mu" style="margin-top:0">Si apre in una nuova scheda, sul sito di Google. È un servizio esterno e separato: PRIVATE OS non gli invia nessun dato. Se vuoi parlargli dei tuoi allenamenti o dei tuoi impegni, riportali tu a mano.</p><a class="pri" href="https://gemini.google.com/app?hl=it&amp;pli=1" target="_blank" rel="noopener noreferrer">Apri Gemini</a></div>`;
 
 /* statistiche */
 V.stats=()=>{const t=today(),P=S.per,from=addD(t,-P+1),inP=d=>d>=from&&d<=t,
@@ -310,7 +327,7 @@ return `<div class="top"><h2 class="big" style="font-size:32px">Assistente</h2>$
 <form id="cf" class="chat-in"><input name="q" placeholder="Scrivi una richiesta" autocomplete="off" required><button class="pri">Invia</button></form>`};
 
 /* altro e impostazioni */
-V.more=()=>`<h2 class="big" style="font-size:32px">Altro</h2><div class="card">${[['charts','Grafici'],['sleep','Sonno'],['tasks','Attività'],['stats','Statistiche'],['registro','Registro elettronico'],['settings','Impostazioni']].map(([v,l])=>`<div class="row" data-v="${v}"><b>${l}</b><span class="gl">›</span></div>`).join('')}</div>`;
+V.more=()=>`<h2 class="big" style="font-size:32px">Altro</h2><div class="card">${[['charts','Grafici'],['sleep','Sonno'],['tasks','Attività'],['stats','Statistiche'],['registro','Registro elettronico'],['gemini','Gemini'],['settings','Impostazioni']].map(([v,l])=>`<div class="row" data-v="${v}"><b>${l}</b><span class="gl">›</span></div>`).join('')}</div>`;
 V.settings=()=>{const s=S.st;return `<h2 class="big" style="font-size:32px">Impostazioni</h2>
 <div class="card"><h3>Profilo</h3><label>Il tuo nome<input data-s="display_name" data-t="s" value="${esc(s.display_name)}"></label></div>
 <div class="card"><h3>Obiettivi</h3><div class="two"><label>Sonno, ore per notte<input type="number" step=".5" min="3" max="14" data-s="sleep_goal_hours" value="${s.sleep_goal_hours}"></label><label>Soglia notte sufficiente<input type="number" step=".5" min="2" max="14" data-s="sleep_min_hours" value="${s.sleep_min_hours}"></label></div><label>Allenamenti in palestra a settimana<input type="number" min="0" max="14" data-s="weekly_gym_goal" value="${s.weekly_gym_goal}"></label></div>
@@ -362,12 +379,12 @@ V.registro=()=>`<h2 class="big" style="font-size:32px">Registro elettronico</h2>
 /* eventi dell'interfaccia */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a],[data-v]');if(!b)return;const D=b.dataset,id=D.id;
 if(D.v){if(D.v==='out')return SB.auth.signOut();S.view=D.v;render();return scrollTo(0,0)}
-const A={ask:()=>{S.view='ai';S.ai.push({role:'user',content:D.q},{role:'assistant',content:reply(D.q)});render();scrollTo(0,document.body.scrollHeight)},aiclr:()=>{S.ai=[];render()},dayg:()=>{S.day=D.d;S.view='agenda';render()},export:async()=>{const o={};for(const k of ['settings','events','tasks','workouts','sleep_logs','goals'])o[k]=await ok(SB.from(k).select('*').eq('user_id',S.uid));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download='private-os-backup-'+today()+'.json';a.click()},wo:()=>woForm(S.wo.find(x=>x.id===id)),wonew:()=>woForm(),wotab:()=>{S.fk=D.k;render()},per:()=>{S.per=+D.n;render()},wofrom:()=>{const e=S.ev.find(x=>x.id===id),m=e.start_time&&e.end_time?mins(e.start_time,e.end_time):null;woForm({kind:e.category,workout_date:e.event_date,duration_minutes:m>0?m:null,event_id:e.id,session_type:e.title})},ev:()=>evForm(S.ev.find(x=>x.id===id)),evnew:()=>evForm(),day:()=>{S.day=D.d;render()},mv:()=>{S.day=D.n==='0'?today():addD(S.day,+D.n);render()},
+const A={exadd:()=>$('#exl').insertAdjacentHTML('beforeend',exRow()),ask:()=>{S.view='ai';S.ai.push({role:'user',content:D.q},{role:'assistant',content:reply(D.q)});render();scrollTo(0,document.body.scrollHeight)},aiclr:()=>{S.ai=[];render()},dayg:()=>{S.day=D.d;S.view='agenda';render()},export:async()=>{const o={};for(const k of ['settings','events','tasks','workouts','sleep_logs','goals'])o[k]=await ok(SB.from(k).select('*'));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download='private-os-backup-'+today()+'.json';a.click()},wo:()=>woForm(S.wo.find(x=>x.id===id)),wonew:()=>woForm(),wotab:()=>{S.fk=D.k;render()},per:()=>{S.per=+D.n;render()},wofrom:()=>{const e=S.ev.find(x=>x.id===id),m=e.start_time&&e.end_time?mins(e.start_time,e.end_time):null;woForm({kind:e.category,workout_date:e.event_date,duration_minutes:m>0?m:null,event_id:e.id,session_type:e.title})},ev:()=>evForm(S.ev.find(x=>x.id===id)),evnew:()=>evForm(),day:()=>{S.day=D.d;render()},mv:()=>{S.day=D.n==='0'?today():addD(S.day,+D.n);render()},
 t:()=>tkForm(S.tk.find(x=>x.id===id)),tnew:()=>tkForm(),snew:()=>slForm(S.sl.find(x=>x.sleep_date===today())),sl:()=>slForm(S.sl.find(x=>x.id===id)),
 tdone:()=>{const x=S.tk.find(x=>x.id===id),d=x.status==='completata';return put('tasks',id,{status:d?'da_iniziare':'completata',completed_at:d?null:new Date().toISOString()})}};
 try{await A[D.a]()}catch{}});
 document.addEventListener('submit',e=>{if(e.target.id!=='cf')return;e.preventDefault();const q=String(new FormData(e.target).get('q')).trim();if(!q)return;S.ai.push({role:'user',content:q},{role:'assistant',content:reply(q)});render();scrollTo(0,document.body.scrollHeight)});
-document.addEventListener('change',async e=>{const D=e.target.dataset;if(D.f){S.f[D.f]=e.target.value;render()}
+document.addEventListener('change',async e=>{const D=e.target.dataset;if(e.target.name==='kind'&&$('#fg')){$('#fg').hidden=e.target.value!=='palestra';$('#fc').hidden=e.target.value!=='calcio'}if(D.f){S.f[D.f]=e.target.value;render()}
 if(D.s){const el=e.target,v=el.dataset.t==='s'?el.value:+el.value;try{await ok(SB.from('settings').update({[D.s]:v}).eq('user_id',S.uid));S.st[D.s]=v;render()}catch{}}});
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
 </script></body></html>

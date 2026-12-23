@@ -480,4 +480,57 @@ document.addEventListener('drop',async e=>{const c=e.target.closest?.('[data-day
 document.addEventListener('change',async e=>{const D=e.target.dataset;if(D.mv){if(e.target.value)try{await put('events',D.mv,{event_date:e.target.value})}catch{}return}if(e.target.name==='kind'&&$('#fg')){$('#fg').hidden=e.target.value!=='palestra';$('#fc').hidden=e.target.value!=='calcio'}if(D.f){S.f[D.f]=e.target.value;render()}
 if(D.s){const el=e.target;let v=el.dataset.t==='s'?el.value:+el.value;if(['calorie_goal','protein_goal','carbs_goal','fat_goal','water_goal_ml'].includes(D.s)&&!v)v=null;try{await ok(SB.from('settings').update({[D.s]:v}).eq('user_id',S.uid));S.st[D.s]=v;render()}catch{}}});
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
-</script></body></html>
+</script><style>
+:root{--in:#4db8ff;--ok:#3dffa0;--vi:#c08bff;--wn:#ffc533}
+nav button.on{color:#4db8ff}
+.big{color:#4db8ff}.card h3{color:#3dffa0}.card:nth-of-type(2n) h3{color:#ffc533}.card:nth-of-type(3n) h3{color:#c08bff}
+.tile b{color:#4db8ff}.tile:nth-child(3n+2) b{color:#ff6b9d}.tile:nth-child(3n) b{color:#ffc533}
+.pics{display:flex;gap:12px;flex-wrap:wrap}.pics div{width:110px;text-align:center;font-size:12px;color:var(--tx)}
+.pics span{display:block;font-size:54px;background:#000;border:1px solid var(--line);border-radius:14px;padding:6px;margin-bottom:6px;animation:pop .4s both}
+#hi{position:fixed;inset:0;z-index:99;display:grid;place-content:center;background:#080808;color:#f4f4f4;font-size:clamp(30px,6vw,52px);font-weight:300;animation:bye .6s 1.8s forwards}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}@keyframes bye{to{opacity:0;visibility:hidden}}
+</style>
+<script>
+const key=k=>'pos_'+k+'_'+(S.uid||''),rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(key(k)))??d}catch{return d}},wr=(k,v)=>localStorage.setItem(key(k),JSON.stringify(v));
+/* stima pasti: [nome, porzione g o peso di 1 pezzo, kcal, proteine, carboidrati, grassi per 100 g] */
+const FOOD=[['pasta',80,355,12,72,1.5],['riso',80,350,7,79,.6],['pane',60,270,9,52,2],['pizza',300,260,11,33,9],['pollo',150,165,31,0,3.6],['tacchino',150,135,29,0,2],['manzo|bistecca|hamburger',150,230,26,0,14],['salmone',150,208,20,0,13],['tonno',80,190,26,0,9],['pesce|merluzzo',150,90,19,0,1],['uov[ao]',60,143,13,1,10],['latte',200,64,3.3,5,3.6],['yogurt greco',150,97,9,4,5],['yogurt',125,65,4,5,3],['mozzarella',125,250,18,2,19],['parmigiano|grana',20,400,33,0,29],['prosciutto',60,220,24,0,13],['banan[ae]',120,89,1.1,23,.3],['mel[ae]',180,52,.3,14,.2],['insalata|verdur[ae]',150,25,1.5,4,.2],['patat[ae]',200,85,2,19,.1],['biscott[oi]',10,450,7,70,15],['cornetto|brioche',60,400,8,45,20],['cereali',40,375,8,80,3],['cioccolat',25,540,6,55,32],['gelato',120,210,4,24,11],['olio',10,884,0,0,100],['proteine|whey',30,400,80,8,6],['fagioli|lenticchie|ceci',150,120,8,20,1]];
+function stima(t){const k=['calories','protein_g','carbs_g','fat_g'],r=[0,0,0,0],no=[];let n=0;
+for(let p of t.toLowerCase().split(/,|\+|\n| e | con /)){if(!p.trim())continue;
+const f=FOOD.find(f=>new RegExp('\\b('+f[0]+')').test(p));if(!f){no.push(p.trim());continue}
+const g=p.match(/(\d+)\s*(g\b|gr\b|grammi|ml\b)/),q=p.match(/\b(\d+|un|uno|una|due|tre|quattro)\b/),N={un:1,uno:1,una:1,due:2,tre:3,quattro:4};
+const grams=g?+g[1]:f[1]*(q?(N[q[1]]??+q[1]):1);f.slice(2).forEach((v,i)=>r[i]+=v*grams/100);n++}
+return{v:n?Object.fromEntries(k.map((x,i)=>[x,Math.round(r[i])])):null,no}}
+const ml0=mlForm;mlForm=(x={})=>{ml0(x);const f=$('#frm'),s=f.querySelector('small');if(x.id)return;
+s.textContent='Scrivi il pasto (es. 100 g pasta, 2 uova): stimo io i valori, e puoi correggerli.';
+f.elements.name.addEventListener('input',e=>{const r=stima(e.target.value);
+['calories','protein_g','carbs_g','fat_g'].forEach(k=>{const i=f.elements[k];if(!i.dataset.mio)i.value=r.v?r.v[k]:''});
+s.textContent=r.no.length?'Non riconosco: '+r.no.join(', ')+'. Aggiungi i valori a mano.':'Valori stimati: puoi correggerli.'});
+['calories','protein_g','carbs_g','fat_g'].forEach(k=>f.elements[k].addEventListener('input',e=>e.target.dataset.mio=1))};
+/* messaggio WhatsApp -> proposta */
+function leggi(t){const s=t.toLowerCase(),o=today();let d=null,m;
+const G=['domenica','luned','marted','mercoled','gioved','venerd','sabato'],M=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+if(/dopodomani/.test(s))d=addD(o,2);else if(/domani/.test(s))d=addD(o,1);else if(/oggi|stasera/.test(s))d=o;
+else{const a=s.match(/\b(\d{1,2})\/(\d{1,2})\b/),b=s.match(new RegExp('\\b(\\d{1,2}) ('+M.join('|')+')'));
+if(a||b){const g=+(a||b)[1],me=a?+a[2]:M.indexOf(b[2])+1,y=+o.slice(0,4),mk=y=>y+'-'+String(me).padStart(2,'0')+'-'+String(g).padStart(2,'0');d=mk(y)<o?mk(y+1):mk(y)}
+else{const i=G.findIndex(x=>s.includes(x));if(i>=0)d=addD(o,((i-new Date(o+'T12:00').getDay()+7)%7)||7)}}
+m=s.match(/(?:alle|ore)\s*(\d{1,2})(?:[:.](\d{2}))?/)||s.match(/\b(\d{1,2})[:.](\d{2})\b/);
+return{title:t.trim().slice(0,80),event_date:d||o,start_time:m&&+m[1]<24?m[1].padStart(2,'0')+':'+(m[2]||'00'):null,sicura:!!d}}
+const dash=V.dashboard;V.dashboard=()=>dash()+`<div class="card"><h3>Da WhatsApp</h3><textarea id="wa" placeholder="Incolla qui il messaggio, es. Ci vediamo venerdì alle 18?"></textarea><button class="pri" id="waadd">Crea proposta</button>
+${rd('prop',[]).map((p,i)=>`<div class="row"><div><b>${esc(p.title)}</b><small>${dn(p.event_date)} ${p.start_time||''}${p.sicura?'':' (data non trovata: controllala)'}</small></div><button class="ghost" data-ok="${i}">Accetta</button><button class="ghost" data-no="${i}">Rifiuta</button></div>`).join('')}</div>
+<div class="card"><h3>Note</h3><textarea id="note" rows="5" placeholder="Scrivi quello che vuoi ricordare">${esc(rd('note',''))}</textarea><small>Salvate da sole su questo dispositivo.</small></div>`;
+document.addEventListener('input',e=>{if(e.target.id==='note')wr('note',e.target.value)});
+document.addEventListener('click',async e=>{const b=e.target.closest('#waadd,[data-ok],[data-no]');if(!b)return;const L=rd('prop',[]);
+if(b.id==='waadd'){const t=$('#wa').value;if(!t.trim())return toast('Incolla prima un messaggio');L.push(leggi(t))}
+else{const i=+(b.dataset.ok??b.dataset.no),p=L[i];if(b.dataset.ok!=null){b.disabled=true;const{sicura,...d}=p;
+evForm({...d,category:'appuntamenti'});const f=$('#frm'),old=f.onsubmit;f.onsubmit=async ev=>{await old(ev);if(!$('#dlg').open){L.splice(i,1);wr('prop',L);render()}};b.disabled=false;return}L.splice(i,1)}
+wr('prop',L);render()});
+const r0=render;render=()=>{r0();if(S.uid&&!sessionStorage.getItem('hi')){sessionStorage.setItem('hi',1);const n=S.st.display_name;document.body.insertAdjacentHTML('beforeend',`<div id="hi">Bentornato${n?', '+esc(n):''}</div>`);setTimeout(()=>$('#hi')?.remove(),2500)}};
+const ic=(p,c)=>`<svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="${c}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg>`;
+const P={piatto:'M7 3v18M5 3v5a2 2 0 0 0 4 0V3M17 3c-2 2-3 6-2 10h2v8',carne:'M14 4a6 6 0 0 1 1 11c-2 1-4 0-5 2l-2 2a2 2 0 1 1-3-3l2-2c2-1 0-3 1-5a6 6 0 0 1 6-5',pesce:'M3 12c4-7 11-7 15 0-4 7-11 7-15 0M18 12l4-4v8zM7 11h.01',frutta:'M12 7c-9-4-10 12-3 14l3-1 3 1c7-2 6-18-3-14M12 7q0-4 4-4',bere:'M6 3h12l-2 18H8zM7 9h10',pane:'M4 10a4 4 0 0 1 3-6h10a4 4 0 0 1 3 6v10H4z',pesi:'M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12',palla:'M12 3a9 9 0 1 0 .1 0M12 8l4 3-2 5h-4l-2-5zM12 3v5M16 11l5-1M14 16l3 4M10 16l-3 4M8 11l-5-1'};
+const IF=i=>i<0?ic(P.piatto,'#4db8ff'):[2,3,21,22,23].some(x=>x===i)?ic(P.pane,'#ffc533'):i>=4&&i<=6||i===16?ic(P.carne,'#ff6b9d'):i>=7&&i<=9?ic(P.pesce,'#4db8ff'):i===17||i===18||i===19?ic(P.frutta,'#3dffa0'):i===11?ic(P.bere,'#c08bff'):ic(P.piatto,'#ffc533');
+const pic=(i,t)=>`<div><span aria-hidden="true">${i}</span>${esc(t)}</div>`,box=(h,l,v)=>`<div class="card"><h3>${h}</h3>${l?`<div class="pics">${l}</div>`:`<p class="mu">${v}</p>`}</div>`;
+const cibo=d=>box('Nel piatto',S.ml.filter(m=>m.meal_date===d).map(m=>{const i=FOOD.findIndex(f=>new RegExp('\\b('+f[0]+')').test(String(m.name).toLowerCase()));return pic(IF(i),m.name)}).join(''),'Aggiungi un pasto per vederlo qui.');
+const sport=()=>box('Ultimi allenamenti',S.wo.slice().sort((a,b)=>b.workout_date.localeCompare(a.workout_date)).slice(0,5).map(w=>pic(ic(w.kind==='calcio'?P.palla:P.pesi,w.kind==='calcio'?'#3dffa0':'#4db8ff'),w.kind+', '+dn(w.workout_date))).join(''),'Registra un allenamento per vederlo qui.');
+const nu=V.nutrition,fi=V.fitness,da=V.dashboard;V.nutrition=()=>nu()+cibo(S.nd);V.fitness=()=>fi()+sport();V.dashboard=()=>da()+cibo(today())+sport();
+</script>
+</body></html>

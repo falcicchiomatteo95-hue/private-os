@@ -483,10 +483,8 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 </script><style>
 :root{--in:#4db8ff;--ok:#3dffa0;--vi:#c08bff;--wn:#ffc533}
 nav button.on{color:#4db8ff}
-.big{color:#4db8ff}.card h3{color:#3dffa0}.card:nth-of-type(2n) h3{color:#ffc533}.card:nth-of-type(3n) h3{color:#c08bff}
+h1,h2,h3,.big,.card h3{color:#fff}
 .tile b{color:#4db8ff}.tile:nth-child(3n+2) b{color:#ff6b9d}.tile:nth-child(3n) b{color:#ffc533}
-.pics{display:flex;gap:12px;flex-wrap:wrap}.pics div{width:110px;text-align:center;font-size:12px;color:var(--tx)}
-.pics span{display:block;font-size:54px;background:#000;border:1px solid var(--line);border-radius:14px;padding:6px;margin-bottom:6px;animation:pop .4s both}
 #hi{position:fixed;inset:0;z-index:99;display:grid;place-content:center;background:#080808;color:#f4f4f4;font-size:clamp(30px,6vw,52px);font-weight:300;animation:bye .6s 1.8s forwards}
 @keyframes pop{from{opacity:0;transform:scale(.6)}}@keyframes bye{to{opacity:0;visibility:hidden}}
 </style>
@@ -525,12 +523,5 @@ else{const i=+(b.dataset.ok??b.dataset.no),p=L[i];if(b.dataset.ok!=null){b.disab
 evForm({...d,category:'appuntamenti'});const f=$('#frm'),old=f.onsubmit;f.onsubmit=async ev=>{await old(ev);if(!$('#dlg').open){L.splice(i,1);wr('prop',L);render()}};b.disabled=false;return}L.splice(i,1)}
 wr('prop',L);render()});
 const r0=render;render=()=>{r0();if(S.uid&&!sessionStorage.getItem('hi')){sessionStorage.setItem('hi',1);const n=S.st.display_name;document.body.insertAdjacentHTML('beforeend',`<div id="hi">Bentornato${n?', '+esc(n):''}</div>`);setTimeout(()=>$('#hi')?.remove(),2500)}};
-const ic=(p,c)=>`<svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="${c}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg>`;
-const P={piatto:'M7 3v18M5 3v5a2 2 0 0 0 4 0V3M17 3c-2 2-3 6-2 10h2v8',carne:'M14 4a6 6 0 0 1 1 11c-2 1-4 0-5 2l-2 2a2 2 0 1 1-3-3l2-2c2-1 0-3 1-5a6 6 0 0 1 6-5',pesce:'M3 12c4-7 11-7 15 0-4 7-11 7-15 0M18 12l4-4v8zM7 11h.01',frutta:'M12 7c-9-4-10 12-3 14l3-1 3 1c7-2 6-18-3-14M12 7q0-4 4-4',bere:'M6 3h12l-2 18H8zM7 9h10',pane:'M4 10a4 4 0 0 1 3-6h10a4 4 0 0 1 3 6v10H4z',pesi:'M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12',palla:'M12 3a9 9 0 1 0 .1 0M12 8l4 3-2 5h-4l-2-5zM12 3v5M16 11l5-1M14 16l3 4M10 16l-3 4M8 11l-5-1'};
-const IF=i=>i<0?ic(P.piatto,'#4db8ff'):[2,3,21,22,23].some(x=>x===i)?ic(P.pane,'#ffc533'):i>=4&&i<=6||i===16?ic(P.carne,'#ff6b9d'):i>=7&&i<=9?ic(P.pesce,'#4db8ff'):i===17||i===18||i===19?ic(P.frutta,'#3dffa0'):i===11?ic(P.bere,'#c08bff'):ic(P.piatto,'#ffc533');
-const pic=(i,t)=>`<div><span aria-hidden="true">${i}</span>${esc(t)}</div>`,box=(h,l,v)=>`<div class="card"><h3>${h}</h3>${l?`<div class="pics">${l}</div>`:`<p class="mu">${v}</p>`}</div>`;
-const cibo=d=>box('Nel piatto',S.ml.filter(m=>m.meal_date===d).map(m=>{const i=FOOD.findIndex(f=>new RegExp('\\b('+f[0]+')').test(String(m.name).toLowerCase()));return pic(IF(i),m.name)}).join(''),'Aggiungi un pasto per vederlo qui.');
-const sport=()=>box('Ultimi allenamenti',S.wo.slice().sort((a,b)=>b.workout_date.localeCompare(a.workout_date)).slice(0,5).map(w=>pic(ic(w.kind==='calcio'?P.palla:P.pesi,w.kind==='calcio'?'#3dffa0':'#4db8ff'),w.kind+', '+dn(w.workout_date))).join(''),'Registra un allenamento per vederlo qui.');
-const nu=V.nutrition,fi=V.fitness,da=V.dashboard;V.nutrition=()=>nu()+cibo(S.nd);V.fitness=()=>fi()+sport();V.dashboard=()=>da()+cibo(today())+sport();
 </script>
 </body></html>

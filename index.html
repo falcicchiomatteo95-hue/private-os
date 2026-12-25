@@ -489,7 +489,7 @@ h1,h2,h3,.big,.card h3{color:#fff}
 @keyframes pop{from{opacity:0;transform:scale(.6)}}@keyframes bye{to{opacity:0;visibility:hidden}}
 </style>
 <script>
-const key=k=>'pos_'+k+'_'+(S.uid||''),rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(key(k)))??d}catch{return d}},wr=(k,v)=>localStorage.setItem(key(k),JSON.stringify(v));
+const key=k=>'pos_'+k+'_'+(S.uid||''),rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(key(k)))??d}catch{return d}},wr=(k,v)=>{localStorage.setItem(key(k),JSON.stringify(v));window.sync?.(k,v)};
 /* stima pasti: [nome, porzione g o peso di 1 pezzo, kcal, proteine, carboidrati, grassi per 100 g] */
 const FOOD=[['pasta',80,355,12,72,1.5],['riso',80,350,7,79,.6],['pane',60,270,9,52,2],['pizza',300,260,11,33,9],['pollo',150,165,31,0,3.6],['tacchino',150,135,29,0,2],['manzo|bistecca|hamburger',150,230,26,0,14],['salmone',150,208,20,0,13],['tonno',80,190,26,0,9],['pesce|merluzzo',150,90,19,0,1],['uov[ao]',60,143,13,1,10],['latte',200,64,3.3,5,3.6],['yogurt greco',150,97,9,4,5],['yogurt',125,65,4,5,3],['mozzarella',125,250,18,2,19],['parmigiano|grana',20,400,33,0,29],['prosciutto',60,220,24,0,13],['banan[ae]',120,89,1.1,23,.3],['mel[ae]',180,52,.3,14,.2],['insalata|verdur[ae]',150,25,1.5,4,.2],['patat[ae]',200,85,2,19,.1],['biscott[oi]',10,450,7,70,15],['cornetto|brioche',60,400,8,45,20],['cereali',40,375,8,80,3],['cioccolat',25,540,6,55,32],['gelato',120,210,4,24,11],['olio',10,884,0,0,100],['proteine|whey',30,400,80,8,6],['fagioli|lenticchie|ceci',150,120,8,20,1]];
 function stima(t){const k=['calories','protein_g','carbs_g','fat_g'],r=[0,0,0,0],no=[];let n=0;
@@ -515,7 +515,7 @@ m=s.match(/(?:alle|ore)\s*(\d{1,2})(?:[:.](\d{2}))?/)||s.match(/\b(\d{1,2})[:.](
 return{title:t.trim().slice(0,80),event_date:d||o,start_time:m&&+m[1]<24?m[1].padStart(2,'0')+':'+(m[2]||'00'):null,sicura:!!d}}
 const dash=V.dashboard;V.dashboard=()=>dash()+`<div class="card"><h3>Da WhatsApp</h3><textarea id="wa" placeholder="Incolla qui il messaggio, es. Ci vediamo venerdì alle 18?"></textarea><button class="pri" id="waadd">Crea proposta</button>
 ${rd('prop',[]).map((p,i)=>`<div class="row"><div><b>${esc(p.title)}</b><small>${dn(p.event_date)} ${p.start_time||''}${p.sicura?'':' (data non trovata: controllala)'}</small></div><button class="ghost" data-ok="${i}">Accetta</button><button class="ghost" data-no="${i}">Rifiuta</button></div>`).join('')}</div>
-<div class="card"><h3>Note</h3><textarea id="note" rows="5" placeholder="Scrivi quello che vuoi ricordare">${esc(rd('note',''))}</textarea><small>Salvate da sole su questo dispositivo.</small></div>`;
+<div class="card"><h3>Note</h3><textarea id="note" rows="5" placeholder="Scrivi quello che vuoi ricordare">${esc(rd('note',''))}</textarea><small>Salvate da sole e sincronizzate con il tuo account.</small></div>`;
 document.addEventListener('input',e=>{if(e.target.id==='note')wr('note',e.target.value)});
 document.addEventListener('click',async e=>{const b=e.target.closest('#waadd,[data-ok],[data-no]');if(!b)return;const L=rd('prop',[]);
 if(b.id==='waadd'){const t=$('#wa').value;if(!t.trim())return toast('Incolla prima un messaggio');L.push(leggi(t))}
@@ -561,5 +561,34 @@ const nu=V.nutrition;V.nutrition=()=>{const M=S.ml.filter(m=>m.meal_date===S.nd)
 return (o.length?card('Stai superando il limite',`<p class="ro">${o.join(', ')}</p>`):'')+nu()};
 const NEW=[['school','Scuola'],['money','Soldi']];const r1=render;render=()=>{r1();const o=$('#nav .out');NEW.forEach(([v,l])=>o.insertAdjacentHTML('beforebegin',`<button data-v="${v}" class="dm ${S.view===v?'on':''}">${l}</button>`))};
 const more=V.more;V.more=()=>more()+`<div class="card">${NEW.map(([v,l])=>`<div class="row" data-v="${v}"><b>${l}</b></div>`).join('')}</div>`;}
+</script>
+<script>
+const ev0=evForm;evForm=(e={})=>{ev0(e);if(!e.id)return;
+$('#frm .act').insertAdjacentHTML('afterbegin','<button type="button" class="ghost" id="dup">Duplica</button>');
+$('#dup').onclick=()=>{$('#dlg').close();evForm({...e,id:undefined,event_date:addD(e.event_date,7)});toast('Copia pronta: controlla la data e salva')}};
+</script>
+<script>
+{const KS=['note','prop','school','money','voti','goal'],wait={};
+window.sync=(k,v)=>{clearTimeout(wait[k]);wait[k]=setTimeout(async()=>{const{error}=await SB.from('user_extra').upsert({user_id:S.uid,k,data:v},{onConflict:'user_id,k'});if(error)toast('Non sincronizzato: controlla la connessione');else delete wait[k]},700)};
+const pull=async()=>{const{data,error}=await SB.from('user_extra').select('k,data');if(error)return;KS.forEach(k=>{const r=data.find(x=>x.k===k);if(wait[k])return;if(r)localStorage.setItem(key(k),JSON.stringify(r.data));else{const v=rd(k,null);if(v!=null)sync(k,v)}})};
+const l0=load;load=async()=>{await l0();await pull()};
+document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&S.uid&&!$('#dlg').open&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){await pull();render()}});
+/* eventi ricorrenti */
+const ev1=evForm;evForm=(e={})=>{ev1(e);if(e.id)return;const f=$('#frm'),old=f.onsubmit;
+f.querySelector('.act').insertAdjacentHTML('beforebegin','<label>Ripeti ogni settimana fino al (facoltativo)<input type="date" id="fino"></label>');
+f.onsubmit=async ev=>{ev.preventDefault();const fino=$('#fino')?.value,d=Object.fromEntries(new FormData(f));for(const k in d)if(d[k]==='')d[k]=null;
+await old(ev);if($('#dlg').open||!fino)return;const rows=[];for(let x=addD(d.event_date,7);x<=fino&&rows.length<52;x=addD(x,7))rows.push({...d,event_date:x});
+if(rows.length){const{error}=await SB.from('events').insert(rows);if(error)return toast('Ripetizioni non salvate');await refresh();toast(rows.length+' ripetizioni aggiunte')}}};
+/* obiettivo di risparmio e voti */
+const eu=n=>(+n).toLocaleString('it-IT',{style:'currency',currency:'EUR'});
+const mo=V.money;V.money=()=>{const g=rd('goal',null),s=rd('money',[]).reduce((t,x)=>t+(x.type==='Entrata'?x.amount:-x.amount),0),p=g?Math.max(0,Math.min(100,s/g.amount*100)):0;
+return mo()+`<div class="card"><h3>Obiettivo di risparmio</h3>${g?`<p>${esc(g.title)}: ${eu(Math.max(0,s))} su ${eu(g.amount)}, <b class="ve">${s>=g.amount?'raggiunto':'mancano '+eu(g.amount-s)}</b></p><div class="pb"><i style="width:${p}%"></i></div>`:''}<button class="ghost" data-new="goal">${g?'Cambia':'Imposta'} obiettivo</button></div>`};
+const sc=V.school;V.school=()=>{const L=rd('voti',[]),by={};L.forEach(x=>(by[x.title.trim().toLowerCase()]??=[]).push(x));
+return sc()+`<div class="card"><h3>Voti e medie</h3><button class="ghost" data-new="voti">Aggiungi voto</button>${Object.entries(by).map(([m,a])=>{const md=a.reduce((t,x)=>t+x.voto,0)/a.length;return `<div class="row"><div><b>${esc(m)}</b><small>${a.map(x=>x.voto).join(', ')}</small></div><b class="${md>=6?'ve':'ro'}">${md.toFixed(2)}</b><button class="ghost" data-undo="${esc(m)}">Togli ultimo</button></div>`}).join('')}</div>`};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-new],[data-undo]');if(!b)return;
+if(b.dataset.undo){const L=rd('voti',[]),i=L.map(x=>x.title.trim().toLowerCase()).lastIndexOf(b.dataset.undo);if(i>=0&&confirm('Togliere l’ultimo voto?')){L.splice(i,1);wr('voti',L);render()}return}
+const k=b.dataset.new,inp=(l,n,x)=>`<label>${l}<input name="${n}" required ${x}></label>`;
+modal(k==='goal'?'Obiettivo di risparmio':'Nuovo voto',k==='goal'?inp('Per cosa','title','')+inp('Quanto, in euro','amount','type="number" min="1" step=".01"'):inp('Materia','title','')+inp('Voto','voto','type="number" min="1" max="10" step=".25"'),
+async d=>{if(k==='goal'){d.amount=+d.amount;wr(k,d)}else{d.voto=+d.voto;wr(k,[...rd(k,[]),d])}setTimeout(render)})});}
 </script>
 </body></html>

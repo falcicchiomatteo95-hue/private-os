@@ -267,16 +267,16 @@ V.gemini=()=>`<h2 class="big" style="font-size:32px">Gemini</h2><div class="card
 const MG={petto:/pett|pectoral|full ?body/,spalle:/spall|deltoid|full ?body/,bicipiti:/bicip|bracc|full ?body/,tricipiti:/tricip|bracc|full ?body/,avambracci:/avambr|bracc|full ?body/,addominali:/addom|core|full ?body/,quadricipiti:/quadr|gamb|cosc|full ?body/,femorali:/femor|gamb|full ?body/,glutei:/glute|gamb|full ?body/,polpacci:/polpac|gamb|full ?body/,dorsali:/dors|schiena|full ?body/,trapezi:/trapez|full ?body/,lombari:/lombar|schiena|full ?body/};
 const RG={spalle:[['e',66,52,13,10],['e',134,52,13,10],['e',276,52,13,10],['e',344,52,13,10]],petto:[['r',72,46,27,26,9],['r',101,46,27,26,9]],bicipiti:[['r',50,62,13,32,6],['r',137,62,13,32,6]],avambracci:[['r',46,98,12,36,6],['r',142,98,12,36,6]],addominali:[['r',82,76,36,44,10]],quadricipiti:[['r',72,126,24,58,11],['r',104,126,24,58,11]],polpacci:[['r',74,188,18,34,8],['r',108,188,18,34,8],['r',284,194,18,30,8],['r',318,194,18,30,8]],trapezi:[['r',290,36,40,18,8]],dorsali:[['r',282,58,56,34,10]],lombari:[['r',292,94,36,22,8]],tricipiti:[['r',260,62,13,32,6],['r',347,62,13,32,6]],glutei:[['r',284,120,52,26,12]],femorali:[['r',282,150,24,40,11],['r',314,150,24,40,11]]};
 function muscleCounts(d){const c={};S.wo.filter(x=>x.kind==='palestra'&&x.workout_date>addD(today(),-d)).forEach(x=>{const z=new Set();(x.muscle_groups||[]).forEach(g=>Object.keys(MG).forEach(k=>{if(MG[k].test(g.toLowerCase()))z.add(k)}));z.forEach(k=>c[k]=(c[k]||0)+1)});return c}
-const mcol=n=>!n?'#151515':n===1?'#2f4a66':n===2?'#4f7aa8':'#8fb4e0';
+const mcol=n=>!n?'#151515':n===1?'#4db8ff':n===2?'#ffc533':'#ff5c6c';
 const bodySvg=c=>`<svg viewBox="0 0 410 238" style="flex:1 1 240px;max-width:420px"><circle cx="100" cy="20" r="14" fill="#151515" stroke="#333"/><circle cx="310" cy="20" r="14" fill="#151515" stroke="#333"/>${Object.entries(RG).map(([k,L])=>L.map(q=>q[0]==='e'?`<ellipse cx="${q[1]}" cy="${q[2]}" rx="${q[3]}" ry="${q[4]}" fill="${mcol(c[k])}" stroke="#3a3a3a"/>`:`<rect x="${q[1]}" y="${q[2]}" width="${q[3]}" height="${q[4]}" rx="${q[5]}" fill="${mcol(c[k])}" stroke="#3a3a3a"/>`).join('')).join('')}<text x="100" y="234" text-anchor="middle">Fronte</text><text x="310" y="234" text-anchor="middle">Retro</text></svg>`;
 function bodyCard(d){const c=muscleCounts(d),E=Object.entries(c).sort((a,b)=>b[1]-a[1]);
-return `<div class="card"><h3>Mappa muscolare, ultimi ${d} giorni</h3><div class="dn">${bodySvg(c)}<div>${E.length?E.map(([k,n])=>`<div class="lg"><i style="background:${mcol(n)}"></i>${cap(k)}<b>${n} ${n==1?'sessione':'sessioni'}</b></div>`).join('')+'<small>Più chiaro significa più sessioni.</small>':'<p class="mu" style="margin:0">Registra gli allenamenti di palestra con i gruppi muscolari (per esempio "petto, spalle") e la mappa si colora da sola.</p>'}</div></div></div>`}
+return `<div class="card"><h3>Mappa muscolare, ultimi ${d} giorni</h3><div class="dn">${bodySvg(c)}<div>${E.length?E.map(([k,n])=>`<div class="lg"><i style="background:${mcol(n)}"></i>${cap(k)}<b>${n} ${n==1?'sessione':'sessioni'}</b></div>`).join('')+'<small>Azzurro 1 sessione, giallo 2, rosso 3 o più.</small>':'<p class="mu" style="margin:0">Registra gli allenamenti di palestra con i gruppi muscolari (per esempio "petto, spalle") e la mappa si colora da sola.</p>'}</div></div></div>`}
 
 /* nutrition */
 const sum=(a,k)=>a.reduce((x,m)=>x+(+m[k]||0),0);
 V.nutrition=()=>{const d=S.nd,st=S.st,M=S.ml.filter(m=>m.meal_date===d),wm=sum(S.wt.filter(w=>w.log_date===d),'ml'),cal=sum(M,'calories'),p=sum(M,'protein_g'),c=sum(M,'carbs_g'),f=sum(M,'fat_g'),
 days=[...Array(14)].map((_,i)=>addD(today(),i-13)),cd=days.map(x=>sum(S.ml.filter(m=>m.meal_date===x),'calories')),
-rg=(v,g,t,u)=>+g>0?ring(v/g*100,t,`${Math.round(v)} su ${g} ${u}`):`<div class="rg"><b style="font-size:24px;font-weight:300;margin-top:30px">${Math.round(v)} ${u}</b><b>${t}</b><small>nessun obiettivo</small></div>`;
+rg=(v,g,t,u)=>+g>0?(t!=='Acqua'&&v>+g?ring(100,t,`${Math.round(v)} su ${g} ${u}`).replace(/#8fc79a/,'#ff5c6c')+'':ring(v/g*100,t,`${Math.round(v)} su ${g} ${u}`)):`<div class="rg"><b style="font-size:24px;font-weight:300;margin-top:30px">${Math.round(v)} ${u}</b><b>${t}</b><small>nessun obiettivo</small></div>`;
 return `<div class="top"><h2 class="big" style="font-size:32px">Nutrition</h2><div><button class="ghost" data-a="nmv" data-n="-1">‹</button> <button class="ghost" data-a="nmv" data-n="0">Oggi</button> <button class="ghost" data-a="nmv" data-n="1">›</button></div></div>
 <p class="mu" style="margin:0 0 6px">${dn(d)}. Calorie e macro li inserisci tu: l'app non li stima e non li calcola da sola.</p>
 <div class="card"><h3>Obiettivi di oggi</h3><div class="rings" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr))">${rg(cal,st.calorie_goal,'Calorie','kcal')}${rg(p,st.protein_goal,'Proteine','g')}${rg(c,st.carbs_goal,'Carboidrati','g')}${rg(f,st.fat_goal,'Grassi','g')}${rg(wm,st.water_goal_ml,'Acqua','ml')}</div></div>
@@ -523,5 +523,43 @@ else{const i=+(b.dataset.ok??b.dataset.no),p=L[i];if(b.dataset.ok!=null){b.disab
 evForm({...d,category:'appuntamenti'});const f=$('#frm'),old=f.onsubmit;f.onsubmit=async ev=>{await old(ev);if(!$('#dlg').open){L.splice(i,1);wr('prop',L);render()}};b.disabled=false;return}L.splice(i,1)}
 wr('prop',L);render()});
 const r0=render;render=()=>{r0();if(S.uid&&!sessionStorage.getItem('hi')){sessionStorage.setItem('hi',1);const n=S.st.display_name;document.body.insertAdjacentHTML('beforeend',`<div id="hi">Bentornato${n?', '+esc(n):''}</div>`);setTimeout(()=>$('#hi')?.remove(),2500)}};
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+<style>
+h1,h2,h3,.big,.card h3,#hi{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600}.card h3{font-size:23px}
+/* blu impegni, giallo da fare, verde libero o entrate, arancio sport, rosso uscite o urgenze */
+.tile b{color:#4db8ff}.tile:nth-child(2) b{color:#ffc533}.tile:nth-child(3) b,.tile:nth-child(6) b{color:#3dffa0}.tile:nth-child(5) b{color:#4db8ff}.tile:nth-child(7) b{color:#ff9640}
+.ve{color:#3dffa0}.ro{color:#ff5c6c}.gi{color:#ffc533}
+</style>
+<script>
+{const eu=n=>n.toLocaleString('it-IT',{style:'currency',currency:'EUR'}),sum=(a,f)=>a.reduce((t,x)=>t+(+f(x)||0),0);
+const head=t=>`<h2 class="big" style="font-size:36px">${t}</h2>`,card=(t,c)=>`<div class="card"><h3>${t}</h3>${c}</div>`;
+const fld=(l,n,type,v='',x='')=>`<label>${l}<input type="${type}" name="${n}" value="${v}" required ${x}></label>`;
+V.school=()=>{const L=rd('school',[]).sort((a,b)=>a.date.localeCompare(b.date)),t=today();
+return head('Scuola')+`<button class="pri" data-n="school">Nuova verifica o compito</button>`+card('In arrivo',L.map(x=>{const g=Math.round((new Date(x.date)-new Date(t))/864e5);
+return `<div class="row"><div><b>${esc(x.title)}</b><small>${x.type}, ${dn(x.date)}</small></div><b class="${g<=2?'ro':g<=7?'gi':'ve'}">${g<0?'passata':g===0?'oggi':g===1?'domani':'tra '+g+' giorni'}</b><button class="ghost" data-del="school" data-i="${x.id}">Fatto</button></div>`}).join('')||'<p class="mu">Niente in programma.</p>')};
+V.money=()=>{const L=rd('money',[]).sort((a,b)=>b.date.localeCompare(a.date)),m=today().slice(0,7),M=L.filter(x=>x.date.startsWith(m)),of=(a,k)=>sum(a.filter(x=>x.type===k),x=>x.amount);
+const months=[...Array(6)].map((_,i)=>{const d=new Date(+m.slice(0,4),+m.slice(5)-6+i,1),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),a=L.filter(x=>x.date.startsWith(k));return[d.toLocaleDateString('it-IT',{month:'short'}),of(a,'Entrata'),of(a,'Uscita')]}),mx=Math.max(1,...months.flatMap(x=>[x[1],x[2]]));
+const svg=`<svg viewBox="0 0 300 120" width="100%">${months.map((x,i)=>`<rect x="${i*50+8}" y="${100-x[1]/mx*95}" width="16" height="${x[1]/mx*95}" fill="#3dffa0"/><rect x="${i*50+26}" y="${100-x[2]/mx*95}" width="16" height="${x[2]/mx*95}" fill="#ff5c6c"/><text x="${i*50+25}" y="115" fill="#999" font-size="10" text-anchor="middle">${x[0]}</text>`).join('')}</svg>`;
+const cat={};M.filter(x=>x.type==='Uscita').forEach(x=>cat[x.title]=(cat[x.title]||0)+x.amount);
+return head('Soldi e risparmi')+`<div class="card"><p>Risparmi totali <b class="big">${eu(of(L,'Entrata')-of(L,'Uscita'))}</b></p><p>Questo mese: <span class="ve">entrate ${eu(of(M,'Entrata'))}</span>, <span class="ro">uscite ${eu(of(M,'Uscita'))}</span></p></div><button class="pri" data-n="money">Nuovo movimento</button>`
++card('Ultimi 6 mesi',svg+'<small><span class="ve">Entrate</span> e <span class="ro">uscite</span></small>')
++card('Dove spendi questo mese',Object.entries(cat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div>${esc(k)} ${eu(v)}<div style="height:6px;background:#ff5c6c;width:${v/of(M,'Uscita')*100}%"></div></div>`).join('')||'<p class="mu">Nessuna uscita.</p>')
++card('Movimenti',L.slice(0,30).map(x=>`<div class="row"><div><b>${esc(x.title)}</b><small>${dn(x.date)}</small></div><b class="${x.type==='Entrata'?'ve':'ro'}">${x.type==='Entrata'?'+':'−'}${eu(x.amount)}</b><button class="ghost" data-del="money" data-i="${x.id}">Elimina</button></div>`).join(''))};
+const sel=(o)=>`<label>Tipo<select name="type">${o.map(x=>`<option>${x}</option>`).join('')}</select></label>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-n="school"],[data-n="money"],[data-del],[data-mv]');if(!b)return;const D=b.dataset;
+if(D.mv)return evForm(S.ev.find(x=>String(x.id)===D.mv));
+if(D.del){if(confirm('Confermi?')){wr(D.del,rd(D.del,[]).filter(x=>String(x.id)!==D.i));render()}return}
+const k=D.n;modal(k==='money'?'Nuovo movimento':'Verifica o compito',(k==='money'?sel(['Uscita','Entrata'])+fld('Descrizione o categoria','title','text')+fld('Importo in euro','amount','number','','step=".01" min="0.01"'):sel(['Verifica','Compito','Interrogazione'])+fld('Materia e argomento','title','text'))+fld('Data','date','date',today()),
+async d=>{if(d.amount!=null)d.amount=+d.amount;wr(k,[...rd(k,[]),{...d,id:Date.now()}]);setTimeout(render)})});
+const dash=V.dashboard;V.dashboard=()=>{const t=today(),tm=addD(t,1),ev=S.ev.filter(e=>e.event_date===t),sl=S.sl.find(x=>x.sleep_date===t),sp=ev.find(e=>e.category==='palestra'||e.category==='calcio'),
+meals=S.ml.filter(x=>x.meal_date===t),wo=S.wo.filter(x=>x.workout_date===t),nxt=S.ev.filter(e=>e.event_date===tm),sc=rd('school',[]).filter(x=>x.date===tm);
+const tip=sl&&sp&&+sl.hours_slept<+S.st.sleep_min_hours?card('Occhio al riposo',`<p class="gi">Hai dormito ${fh(+sl.hours_slept)} e oggi hai ${esc(sp.title)}. Vuoi spostarlo?</p><button class="ghost" data-mv="${sp.id}">Sposta</button>`):'';
+const sera=new Date().getHours()>=18?card('Resoconto della sera',`<p>Impegni di oggi: ${ev.length}. Allenamenti: ${wo.length}.</p><p>Pasti registrati: ${meals.length}, circa ${Math.round(sum(meals,x=>x.calories))} kcal e ${Math.round(sum(meals,x=>x.protein_g))} g di proteine.</p><p>Sonno della scorsa notte: ${sl?fh(+sl.hours_slept):'non registrato'}.</p><p><b>Domani:</b> ${[...nxt.map(e=>esc(e.title)),...sc.map(x=>x.type+' di '+esc(x.title))].join(', ')||'niente in programma'}.</p>`):'';
+return tip+dash()+sera};
+const nu=V.nutrition;V.nutrition=()=>{const M=S.ml.filter(m=>m.meal_date===S.nd),o=[['Calorie','calories','calorie_goal','kcal'],['Proteine','protein_g','protein_goal','g'],['Carboidrati','carbs_g','carbs_goal','g'],['Grassi','fat_g','fat_goal','g']].map(([n,k,g,u])=>{const x=Math.round(sum(M,m=>m[k])-S.st[g]);return +S.st[g]>0&&x>0?`${n}: +${x} ${u}`:''}).filter(Boolean);
+return (o.length?card('Stai superando il limite',`<p class="ro">${o.join(', ')}</p>`):'')+nu()};
+const NEW=[['school','Scuola'],['money','Soldi']];const r1=render;render=()=>{r1();const o=$('#nav .out');NEW.forEach(([v,l])=>o.insertAdjacentHTML('beforebegin',`<button data-v="${v}" class="dm ${S.view===v?'on':''}">${l}</button>`))};
+const more=V.more;V.more=()=>more()+`<div class="card">${NEW.map(([v,l])=>`<div class="row" data-v="${v}"><b>${l}</b></div>`).join('')}</div>`;}
 </script>
 </body></html>
